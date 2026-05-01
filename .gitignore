@@ -1,0 +1,104 @@
+# ─── Flutter / Dart ────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-versions
+
+# Generated Dart files
+*.g.dart
+*.freezed.dart
+*.gr.dart
+*.config.dart
+
+# Coverage
+coverage/
+.test_coverage.dart
+
+# ─── IDE ───────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.history/
+devtools_options.yaml
+
+# ─── macOS / OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Android ───────────────────────────────────────────────────
+android/.gradle/
+android/captures/
+android/.idea/
+android/local.properties
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.jks
+*.keystore
+
+# ─── iOS ───────────────────────────────────────────────────────
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/App.framework
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+**/xcuserdata/
+**/DerivedData/
+
+# ─── macOS Flutter ─────────────────────────────────────────────
+macos/Flutter/ephemeral/
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Pods/
+
+# ─── Windows / Linux Flutter ───────────────────────────────────
+windows/flutter/ephemeral/
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+linux/flutter/ephemeral/
+linux/flutter/generated_plugin_registrant.cc
+linux/flutter/generated_plugin_registrant.h
+linux/flutter/generated_plugins.cmake
+
+# ─── Web ───────────────────────────────────────────────────────
+web/main.dart.js
+web/main.dart.js.map
+web/flutter_service_worker.js
+
+# ─── Firebase: credentials & generated config (DO NOT COMMIT) ──
+android/app/google-services.json
+android/google-services.json
+ios/Runner/GoogleService-Info.plist
+ios/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+.env
+.env.*
+
+# ─── Firebase tooling ──────────────────────────────────────────
+.firebase/
+firebase-debug.log*
+firebase-debug.*.log*
+firestore-debug.log*
+ui-debug.log*
+
+# ─── Logs ──────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Misc ──────────────────────────────────────────────────────
+*.swp
+*.bak
+*.tmp

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SettleUp — Flutter + Firebase Handoff</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0d0d0d;
+  color: #e8e8e8;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+/* Layout */
+.container { max-width: 1000px; margin: 0 auto; padding: 0 32px 80px; }
+
+/* Header */
+.header {
+  padding: 60px 0 48px;
+  border-bottom: 1px solid #1e1e1e;
+  margin-bottom: 56px;
+}
+.wordmark { font-size: 38px; font-weight: 700; letter-spacing: -1.5px; color: #f0f0f0; }
+.tagline  { font-size: 15px; color: #555; margin-top: 6px; }
+.badges   { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px;
+  background: #1a1a1a; border: 1px solid #272727;
+  font-size: 12px; color: #888; font-weight: 500;
+}
+.badge span { font-size: 14px; }
+
+/* Section */
+.section { margin-bottom: 52px; }
+.section-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #444; margin-bottom: 20px;
+}
+h2 { font-size: 22px; font-weight: 700; color: #f0f0f0; letter-spacing: -0.5px; margin-bottom: 6px; }
+
+/* File tree */
+.tree {
+  background: #111; border: 1px solid #1e1e1e; border-radius: 14px;
+  padding: 20px 24px; font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 13px; line-height: 2;
+}
+.tree-dir  { color: #888; }
+.tree-file { color: #c8f0c8; }
+.tree-key  { color: #f0c8c8; }
+.tree-desc { color: #444; font-size: 11px; margin-left: 8px; }
+
+/* Screen grid */
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.screen-card {
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 14px;
+  padding: 16px;
+  transition: border-color 0.15s;
+}
+.screen-card:hover { border-color: #333; }
+.screen-card-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #1a1a1a; display: flex; align-items: center;
+  justify-content: center; font-size: 18px; margin-bottom: 12px;
+}
+.screen-name { font-size: 14px; font-weight: 600; color: #e0e0e0; margin-bottom: 4px; }
+.screen-desc { font-size: 12px; color: #555; line-height: 1.5; }
+
+/* Feature table */
+.feature-table { width: 100%; border-collapse: collapse; }
+.feature-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; font-weight: 600; color: #444;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  border-bottom: 1px solid #1e1e1e;
+}
+.feature-table td {
+  padding: 12px 14px; font-size: 13px; color: #aaa;
+  border-bottom: 1px solid #131313; vertical-align: top;
+}
+.feature-table td:first-child { color: #e0e0e0; font-weight: 500; }
+.check { color: #c8f0c8; font-size: 15px; }
+
+/* Schema */
+.schema-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.schema-card {
+  background: #111; border: 1px solid #1e1e1e; border-radius: 14px; padding: 16px;
+}
+.schema-coll { font-size: 13px; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; font-family: monospace; }
+.schema-field { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #161616; }
+.schema-field:last-child { border-bottom: none; }
+.field-name { font-size: 12px; color: #aaa; font-family: monospace; }
+.field-type { font-size: 11px; color: #555; font-family: monospace; }
+
+/* Steps */
+.steps { counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+.step {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: #111; border: 1px solid #1e1e1e; border-radius: 14px; padding: 16px 20px;
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #1e1e1e; border: 1px solid #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #888; flex-shrink: 0;
+}
+.step-body { flex: 1; }
+.step-title { font-size: 14px; font-weight: 600; color: #e0e0e0; margin-bottom: 3px; }
+.step-detail { font-size: 12px; color: #555; }
+.step-detail code { background: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-family: monospace; color: #aaa; font-size: 11px; }
+
+/* Arch diagram */
+.arch {
+  background: #111; border: 1px solid #1e1e1e; border-radius: 14px; padding: 24px;
+  display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 0;
+  align-items: center;
+}
+.arch-box {
+  background: #1a1a1a; border: 1px solid #222; border-radius: 12px;
+  padding: 14px; text-align: center;
+}
+.arch-box-title { font-size: 13px; font-weight: 600; color: #e0e0e0; margin-bottom: 6px; }
+.arch-box-items { font-size: 11px; color: #555; line-height: 1.8; }
+.arch-arrow { text-align: center; color: #333; font-size: 20px; padding: 0 8px; }
+
+/* Divider */
+hr { border: none; border-top: 1px solid #1a1a1a; margin: 52px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="wordmark">SettleUp</div>
+    <div class="tagline">Flutter + Firebase · Expense splitting app</div>
+    <div class="badges">
+      <div class="badge"><span>🐦</span> Flutter 3.x</div>
+      <div class="badge"><span>🔥</span> Firebase</div>
+      <div class="badge"><span>📦</span> Provider</div>
+      <div class="badge"><span>🗄️</span> Cloud Firestore</div>
+      <div class="badge"><span>🔐</span> Firebase Auth</div>
+      <div class="badge"><span>🌙</span> Dark theme</div>
+    </div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="section">
+    <div class="section-title">Architecture</div>
+    <div class="arch">
+      <div class="arch-box">
+        <div class="arch-box-title">UI Layer</div>
+        <div class="arch-box-items">
+          Screens<br>Widgets<br>Theme
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">
+        <div class="arch-box-title">State</div>
+        <div class="arch-box-items">
+          AppProvider<br>ChangeNotifier<br>Provider pkg
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">
+        <div class="arch-box-title">Services</div>
+        <div class="arch-box-items">
+          AuthService<br>FirestoreService<br>Firebase SDK
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- File tree -->
+  <div class="section">
+    <div class="section-title">Project Structure</div>
+    <div class="tree">
+      <div><span class="tree-dir">settle_up/</span></div>
+      <div>&nbsp;&nbsp;<span class="tree-file">pubspec.yaml</span><span class="tree-desc">— dependencies</span></div>
+      <div>&nbsp;&nbsp;<span class="tree-key">firestore.rules</span><span class="tree-desc">— security rules</span></div>
+      <div>&nbsp;&nbsp;<span class="tree-file">SETUP.md</span><span class="tree-desc">— full setup guide</span></div>
+      <div>&nbsp;&nbsp;<span class="tree-dir">lib/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">main.dart</span><span class="tree-desc">— entry point, router</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">theme.dart</span><span class="tree-desc">— dark monochromatic design tokens</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">models/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">models.dart</span><span class="tree-desc">— AppUser, Group, Expense, Settlement, SplitEntry</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">services/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">auth_service.dart</span><span class="tree-desc">— email/password + Google sign-in</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">firestore_service.dart</span><span class="tree-desc">— all reads/writes + balance computation</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">providers/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">app_provider.dart</span><span class="tree-desc">— global state, auth state, actions</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">widgets/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">common_widgets.dart</span><span class="tree-desc">— UserAvatar, AppCard, AmountText, PrimaryButton…</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">screens/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">shell_screen.dart</span><span class="tree-desc">— bottom nav + FAB shell</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">home_screen.dart</span><span class="tree-desc">— balance hero, settle cards, recent expenses</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">activity_screen.dart</span><span class="tree-desc">— expense + payment history</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">add_expense_screen.dart</span><span class="tree-desc">— 2-step expense creation</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">settle_screen.dart</span><span class="tree-desc">— settle up flow + confirmation</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">expense_detail_screen.dart</span><span class="tree-desc">— full breakdown + delete</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">auth/</span>&nbsp;<span class="tree-file">login_screen.dart</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">groups/</span>&nbsp;<span class="tree-file">groups_screen.dart &nbsp;group_detail_screen.dart</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-dir">friends/</span>&nbsp;<span class="tree-file">friends_screen.dart</span></div>
+    </div>
+  </div>
+
+  <!-- Screens -->
+  <div class="section">
+    <div class="section-title">Screens</div>
+    <div class="screen-grid">
+      <div class="screen-card">
+        <div class="screen-card-icon">🏠</div>
+        <div class="screen-name">Home</div>
+        <div class="screen-desc">Net balance hero, owed/owing tiles, quick-settle carousel, recent expenses</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">👥</div>
+        <div class="screen-name">Groups</div>
+        <div class="screen-desc">Group list with progress bars, settled %, create group sheet with emoji picker</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">📋</div>
+        <div class="screen-name">Group Detail</div>
+        <div class="screen-desc">Member roster, expense list, group balance summary, settle group CTA</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">🤝</div>
+        <div class="screen-name">Friends</div>
+        <div class="screen-desc">Friend balances with filter chips (all / owed / owing / settled), add by email</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">📊</div>
+        <div class="screen-name">Activity</div>
+        <div class="screen-desc">Segmented expenses/payments history, full timeline with group tags</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">➕</div>
+        <div class="screen-name">Add Expense</div>
+        <div class="screen-desc">2-step: amount + description + group → split type + member selection</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">💸</div>
+        <div class="screen-name">Settle Up</div>
+        <div class="screen-desc">Payment method selection, confirm, receipt confirmation screen</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">🧾</div>
+        <div class="screen-name">Expense Detail</div>
+        <div class="screen-desc">Full breakdown, per-person splits, delete, settle CTA if you owe</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-icon">🔑</div>
+        <div class="screen-name">Login / Sign Up</div>
+        <div class="screen-desc">Email/password + Google Sign-In, toggles between sign-in and sign-up</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data model -->
+  <div class="section">
+    <div class="section-title">Firestore Schema</div>
+    <div class="schema-grid">
+      <div class="schema-card">
+        <div class="schema-coll">users/{id}</div>
+        <div class="schema-field"><span class="field-name">name</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">email</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">photoUrl</span><span class="field-type">string?</span></div>
+        <div class="schema-field"><span class="field-name">createdAt</span><span class="field-type">timestamp</span></div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-coll">groups/{id}</div>
+        <div class="schema-field"><span class="field-name">name</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">emoji</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">memberIds</span><span class="field-type">string[]</span></div>
+        <div class="schema-field"><span class="field-name">createdBy</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">totalAmount</span><span class="field-type">number</span></div>
+        <div class="schema-field"><span class="field-name">settledAmount</span><span class="field-type">number</span></div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-coll">expenses/{id}</div>
+        <div class="schema-field"><span class="field-name">title</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">amount</span><span class="field-type">number</span></div>
+        <div class="schema-field"><span class="field-name">groupId</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">paidByUserId</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">splits</span><span class="field-type">[{userId,amount}]</span></div>
+        <div class="schema-field"><span class="field-name">participantIds</span><span class="field-type">string[]</span></div>
+        <div class="schema-field"><span class="field-name">splitType</span><span class="field-type">enum</span></div>
+        <div class="schema-field"><span class="field-name">date</span><span class="field-type">timestamp</span></div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-coll">settlements/{id}</div>
+        <div class="schema-field"><span class="field-name">fromUserId</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">toUserId</span><span class="field-type">string</span></div>
+        <div class="schema-field"><span class="field-name">amount</span><span class="field-type">number</span></div>
+        <div class="schema-field"><span class="field-name">method</span><span class="field-type">enum</span></div>
+        <div class="schema-field"><span class="field-name">groupId</span><span class="field-type">string?</span></div>
+        <div class="schema-field"><span class="field-name">participantIds</span><span class="field-type">string[]</span></div>
+        <div class="schema-field"><span class="field-name">date</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section">
+    <div class="section-title">Features</div>
+    <table class="feature-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Email / Password Auth</td><td><span class="check">✓</span></td><td>Sign up + sign in with validation</td></tr>
+        <tr><td>Google Sign-In</td><td><span class="check">✓</span></td><td>One-tap auth via Google</td></tr>
+        <tr><td>Real-time balance</td><td><span class="check">✓</span></td><td>Derived from expenses + settlements, refreshed on every action</td></tr>
+        <tr><td>Groups</td><td><span class="check">✓</span></td><td>Create, view detail, track % settled, add members</td></tr>
+        <tr><td>Expenses</td><td><span class="check">✓</span></td><td>Add with emoji, split equally / exact / percent</td></tr>
+        <tr><td>Settle Up</td><td><span class="check">✓</span></td><td>Bank transfer, debit card, or cash; receipt screen</td></tr>
+        <tr><td>Friends</td><td><span class="check">✓</span></td><td>Per-friend balances, filter, search by email</td></tr>
+        <tr><td>Activity feed</td><td><span class="check">✓</span></td><td>Segmented expenses + payments history</td></tr>
+        <tr><td>Delete expense</td><td><span class="check">✓</span></td><td>Confirm dialog, removes from Firestore + updates group total</td></tr>
+        <tr><td>Security rules</td><td><span class="check">✓</span></td><td>Firestore rules enforce member-only access</td></tr>
+        <tr><td>Offline support</td><td>—</td><td>Firestore cache works automatically; add a banner to taste</td></tr>
+        <tr><td>Push notifications</td><td>—</td><td>Use firebase_messaging; hook added to add expense flow</td></tr>
+        <tr><td>Receipt photos</td><td>—</td><td>Add firebase_storage + image_picker</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Setup steps -->
+  <div class="section">
+    <div class="section-title">Quick Setup</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Create Firebase project</div>
+          <div class="step-detail">console.firebase.google.com → New project → enable Auth (Email + Google) + Firestore</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Add Flutter apps (Android + iOS)</div>
+          <div class="step-detail">Download <code>google-services.json</code> → <code>android/app/</code> and <code>GoogleService-Info.plist</code> → <code>ios/Runner/</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Deploy Firestore rules</div>
+          <div class="step-detail">Paste <code>firestore.rules</code> into Firebase Console → Firestore → Rules → Publish</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Create Firestore composite indexes</div>
+          <div class="step-detail">See SETUP.md for the 6 required indexes (expenses + settlements + groups)</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Run the app</div>
+          <div class="step-detail"><code>flutter pub get</code> then <code>flutter run</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

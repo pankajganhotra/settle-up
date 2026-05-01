@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../theme.dart';
+import '../../../providers/app_provider.dart';
+import '../../../models/models.dart';
+import '../../../widgets/common_widgets.dart';
+import 'group_detail_screen.dart';
+
+class GroupsScreen extends StatelessWidget {
+  const GroupsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<AppProvider>();
+
+    return Scaffold(
+      backgroundColor: AppTheme.bg,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Row(
+                  children: [
+                    Text('Groups', style: AppTheme.headingLarge),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () => _showCreateGroup(context),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.surface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.add,
+                            color: AppTheme.textSecondary, size: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (provider.groups.isEmpty)
+              const SliverFillRemaining(
+                child: EmptyState(
+                  emoji: '👥',
+                  title: 'No groups yet',
+                  subtitle:
+                      'Create a group for trips, apartments, or anything else',
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      final group = provider.groups[i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _GroupCard(
+                          group: group,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => GroupDetailScreen(group: group),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    childCount: provider.groups.length,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCreateGroup(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _CreateGroupSheet(),
+    );
+  }
+}
+
+// ── Group card ────────────────────────────────────────────────
+class _GroupCard extends StatelessWidget {
+  final Group group;
+  final VoidCallback onTap;
+
+  const _GroupCard({required this.group, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                // Group icon
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF222222),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child:
+                      Text(group.emoji, style: const TextStyle(fontSize: 22)),
+                ),
+                const SizedBox(width: 12),
+
+                // Name + members
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(group.name,
+                          style: AppTheme.bodyLarge
+                              .copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 3),
+                      Text('${group.memberCount} members',
+                          style: AppTheme.labelSmall),
+                    ],
+                  ),
+                ),
+
+                // Balance
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    AmountText(
+                        amount: group.totalAmount - group.settledAmount,
+                        fontSize: 16),
+                    const SizedBox(height: 3),
+                    Text('\$${group.totalAmount.toStringAsFixed(0)} total',
+                        style: AppTheme.labelSmall),
+                  ],
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+
+            // Progress
+            SettleProgressBar(value: group.settledPercent),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Text('Settled ${(group.settledPercent * 100).round()}%',
+                    style: AppTheme.labelSmall),
+                const Spacer(),
+                Text(
+                    '\$${group.settledAmount.toStringAsFixed(0)} of \$${group.totalAmount.toStringAsFixed(0)}',
+                    style: AppTheme.labelSmall),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Create group sheet ────────────────────────────────────────
+class _CreateGroupSheet extends StatefulWidget {
+  const _CreateGroupSheet();
+
+  @override
+  State<_CreateGroupSheet> createState() => _CreateGroupSheetState();
+}
+
+class _CreateGroupSheetState extends State<_CreateGroupSheet> {
+  final _nameCtrl = TextEditingController();
+  String _emoji = '👥';
+  bool _loading = false;
+
+  static const _emojis = [
+    '👥',
+    '✈️',
+    '🏠',
+    '🚗',
+    '🍜',
+    '🎉',
+    '⛺',
+    '🏖️',
+    '🎓',
+    '💼'
+  ];
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    if (_nameCtrl.text.trim().isEmpty) return;
+    setState(() => _loading = true);
+    await context.read<AppProvider>().createGroup(
+      name: _nameCtrl.text.trim(),
+      emoji: _emoji,
+      memberIds: [],
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF181818),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 36,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Handle
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppTheme.border,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          Text('New Group', style: AppTheme.headingMedium),
+          const SizedBox(height: 20),
+
+          // Emoji picker
+          Text('ICON', style: AppTheme.sectionTitle),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _emojis.map((e) {
+              final sel = e == _emoji;
+              return GestureDetector(
+                onTap: () => setState(() => _emoji = e),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: sel
+                        ? AppTheme.accent.withOpacity(0.15)
+                        : AppTheme.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: sel ? AppTheme.accent : Colors.transparent,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(e, style: const TextStyle(fontSize: 20)),
+                ),
+              );
+            }).toList(),
+          ),
+
+          const SizedBox(height: 20),
+          Text('NAME', style: AppTheme.sectionTitle),
+          const SizedBox(height: 10),
+          AppTextField(hint: 'e.g. Tokyo Trip', controller: _nameCtrl),
+          const SizedBox(height: 24),
+
+          PrimaryButton(
+              label: 'Create Group', onTap: _create, loading: _loading),
+        ],
+      ),
+    );
+  }
+}
