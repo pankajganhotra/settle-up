@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 
+/// Reads & writes for real users only. Ghosts live in their own collection;
+/// see [GhostUsersService].
 class UsersService {
   final FirebaseFirestore _db;
-  final _uuid = const Uuid();
   UsersService(this._db);
 
   CollectionReference get _users => _db.collection('users');
@@ -15,11 +15,10 @@ class UsersService {
     return AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>);
   }
 
-  /// Search by phone, excluding ghost users. Used by add-friend / add-member flows.
+  /// Search real users by phone. Used by add-friend / add-member flows.
   Future<List<AppUser>> searchUsersByPhone(String phoneNumber) async {
     final snap = await _users
         .where('phoneNumber', isEqualTo: phoneNumber.trim())
-        .where('isGhost', isEqualTo: false)
         .limit(5)
         .get();
     return snap.docs
@@ -40,27 +39,6 @@ class UsersService {
           (d) => AppUser.fromMap(d.id, d.data() as Map<String, dynamic>)));
     }
     return users;
-  }
-
-  /// Create a ghost user — a placeholder for a non-registered participant.
-  /// The ghost is owned by [createdByUid]; a Cloud Function rewrites references
-  /// to the ghost's UID when a real user signs up with the same phone number.
-  Future<AppUser> createGhost({
-    required String name,
-    required String phoneNumber,
-    required String createdByUid,
-  }) async {
-    final id = _uuid.v4();
-    final ghost = AppUser(
-      id: id,
-      name: name,
-      phoneNumber: phoneNumber.trim(),
-      createdAt: DateTime.now(),
-      isGhost: true,
-      createdByUid: createdByUid,
-    );
-    await _users.doc(id).set(ghost.toMap());
-    return ghost;
   }
 
   /// Update a real user's own profile.

@@ -351,7 +351,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final provider = context.read<AppProvider>();
     // Seed the cache immediately so the ghost shows up in the split editor
     // before refreshBalances completes (and even though they have no balance).
-    provider.cacheUser(picked);
+    provider.cacheParticipant(picked);
     try {
       await provider.firestoreService.groups
           .addMemberToGroup(group.id, picked.id);

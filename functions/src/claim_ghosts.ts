@@ -15,7 +15,7 @@ export const onUserCreatedClaimGhosts = onDocumentCreated(
     if (!snap) return;
     const newUser = snap.data();
     if (!newUser) return;
-    if (newUser.isGhost === true) return;
+    // Trigger fires on real-user creation only; ghosts live in /ghosts/.
     const phone = (newUser.phoneNumber as string | undefined)?.trim();
     if (!phone) return;
     const newUid = event.params.uid;
@@ -45,8 +45,7 @@ async function runClaim(newUid: string, phone: string, actorName: string) {
   const db = admin.firestore();
 
   const ghostSnap = await db
-    .collection("users")
-    .where("isGhost", "==", true)
+    .collection("ghosts")
     .where("phoneNumber", "==", phone)
     .get();
 

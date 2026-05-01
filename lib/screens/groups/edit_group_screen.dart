@@ -95,7 +95,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     final provider = context.read<AppProvider>();
     // Seed the cache immediately — a ghost has no balance row, so
     // refreshBalances alone won't put them in `userById`.
-    provider.cacheUser(picked);
+    provider.cacheParticipant(picked);
     try {
       await provider.firestoreService.groups
           .addMemberToGroup(live.id, picked.id);
@@ -108,7 +108,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     }
   }
 
-  Future<void> _removeMember(AppUser member) async {
+  Future<void> _removeMember(Participant member) async {
     final ok = await showConfirmSheet(
       context,
       title: 'Remove ${member.name}?',

@@ -18,7 +18,7 @@ class AppProvider extends ChangeNotifier {
   List<Expense> _expenses = [];
   List<Settlement> _settlements = [];
   Map<String, double> _balances = {};
-  Map<String, AppUser> _userCache = {};
+  Map<String, Participant> _participantCache = {};
   String? _error;
   bool _isLoading = false;
 
@@ -48,9 +48,9 @@ class AppProvider extends ChangeNotifier {
     return _balances.entries
         .where((e) => e.value.abs() > 0.01)
         .map((e) {
-          final user = _userCache[e.key];
-          if (user == null) return null;
-          return FriendBalance(user: user, balance: e.value);
+          final participant = _participantCache[e.key];
+          if (participant == null) return null;
+          return FriendBalance(user: participant, balance: e.value);
         })
         .whereType<FriendBalance>()
         .toList()
@@ -71,7 +71,7 @@ class AppProvider extends ChangeNotifier {
       _groups = [];
       _expenses = [];
       _balances = {};
-      _userCache = {};
+      _participantCache = {};
       notifyListeners();
       return;
     }
@@ -134,21 +134,36 @@ class AppProvider extends ChangeNotifier {
     for (final g in groups) {
       for (final id in g.memberIds) {
         if (id == _currentUser?.id) continue;
-        if (!_userCache.containsKey(id)) wanted.add(id);
+        if (!_participantCache.containsKey(id)) wanted.add(id);
       }
     }
     if (wanted.isEmpty) return;
-    final fetched = await _firestoreService.getUsersByIds(wanted.toList());
-    if (fetched.isEmpty) return;
-    _userCache = {..._userCache, for (final u in fetched) u.id: u};
+    final next = await _resolveParticipants(wanted.toList());
+    if (next.isEmpty) return;
+    _participantCache = {..._participantCache, ...next};
     notifyListeners();
   }
 
-  /// Insert/replace a user in the local cache without a Firestore round-trip.
-  /// Used right after MemberPickerSheet returns a freshly-created ghost so
-  /// the new member renders before the next balance refresh runs.
-  void cacheUser(AppUser user) {
-    _userCache = {..._userCache, user.id: user};
+  /// Resolve a list of IDs to participants by checking real users first,
+  /// falling back to ghosts for any unmatched IDs.
+  Future<Map<String, Participant>> _resolveParticipants(
+      List<String> ids) async {
+    if (ids.isEmpty) return {};
+    final users = await _firestoreService.users.getUsersByIds(ids);
+    final foundReal = {for (final u in users) u.id: RealParticipant(u)};
+    final missing = ids.where((id) => !foundReal.containsKey(id)).toList();
+    final ghosts = missing.isEmpty
+        ? const <GhostUser>[]
+        : await _firestoreService.ghosts.getGhostsByIds(missing);
+    final foundGhost = {for (final g in ghosts) g.id: GhostParticipant(g)};
+    return {...foundReal, ...foundGhost};
+  }
+
+  /// Insert/replace a participant in the local cache without a Firestore
+  /// round-trip. Used right after MemberPickerSheet returns a freshly-created
+  /// ghost so the new member renders before the next balance refresh runs.
+  void cacheParticipant(Participant p) {
+    _participantCache = {..._participantCache, p.id: p};
     notifyListeners();
   }
 
@@ -186,10 +201,11 @@ class AppProvider extends ChangeNotifier {
   Future<void> _loadBalances() async {
     if (_currentUser == null) return;
     _balances = await _firestoreService.computeBalances(_currentUser!.id);
-    // Pre-fetch user profiles for balance display
-    final userIds = _balances.keys.toList();
-    final users = await _firestoreService.getUsersByIds(userIds);
-    _userCache = {for (final u in users) u.id: u};
+    // Pre-fetch participant profiles (real + ghost) for balance display.
+    final ids = _balances.keys.toList();
+    final resolved = await _resolveParticipants(ids);
+    // Merge instead of replace so previously-cached members survive.
+    _participantCache = {..._participantCache, ...resolved};
     notifyListeners();
   }
 
@@ -234,7 +250,7 @@ class AppProvider extends ChangeNotifier {
     _groups = [];
     _expenses = [];
     _balances = {};
-    _userCache = {};
+    _participantCache = {};
     _appState = AppState.unauthenticated;
     notifyListeners();
   }
@@ -317,7 +333,7 @@ class AppProvider extends ChangeNotifier {
 
   // ── Settlement actions ────────────────────────────────────
   Future<void> settleUp({
-    required AppUser toUser,
+    required Participant toUser,
     required double amount,
     required PaymentMethod method,
     String? groupId,
@@ -369,7 +385,12 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Helpers ───────────────────────────────────────────────
-  AppUser? userById(String id) => id == _currentUser?.id ? _currentUser : _userCache[id];
+  Participant? userById(String id) {
+    if (id == _currentUser?.id && _currentUser != null) {
+      return RealParticipant(_currentUser!);
+    }
+    return _participantCache[id];
+  }
 
   void clearError() { _error = null; notifyListeners(); }
 

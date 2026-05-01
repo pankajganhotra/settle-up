@@ -2,6 +2,8 @@ export 'app_user.dart';
 export 'enums.dart';
 export 'expense.dart';
 export 'friend_balance.dart';
+export 'ghost_user.dart';
 export 'group.dart';
+export 'participant.dart';
 export 'settlement.dart';
 export 'split_entry.dart';

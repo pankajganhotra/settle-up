@@ -9,25 +9,24 @@ service cloud.firestore {
     function existingMember() { return memberOf(resource.data.memberIds); }
     function newMember()      { return memberOf(request.resource.data.memberIds); }
  
-    // ── Users ───────────────────────────────────────────────
+    // ── Users (real, signed-in only) ────────────────────────
     match /users/{userId} {
-      allow read: if signedIn();
-
-      // Real-user create: only the auth'd user creates their own non-ghost doc.
-      allow create: if isMe(userId)
-        && request.resource.data.isGhost == false;
-
-      // Ghost create: any signed-in user can create a ghost they own.
-      allow create: if signedIn()
-        && request.resource.data.isGhost == true
-        && request.resource.data.createdByUid == request.auth.uid;
-
-      // Update: self, or owner of a ghost doc.
-      allow update: if isMe(userId)
-        || (resource.data.isGhost == true
-            && resource.data.createdByUid == request.auth.uid);
-
+      allow read:   if signedIn();
+      allow create: if isMe(userId);
+      allow update: if isMe(userId);
       // Delete blocked from clients (Cloud Functions only).
+      allow delete: if false;
+    }
+
+    // ── Ghosts (placeholder participants) ───────────────────
+    match /ghosts/{ghostId} {
+      allow read:   if signedIn();
+      allow create: if signedIn()
+                    && request.auth.uid == request.resource.data.createdByUid;
+      // Owner of a ghost can update its name/phone. The claim-and-purge flow
+      // runs through Cloud Functions (admin SDK), which bypasses these rules.
+      allow update: if signedIn()
+                    && resource.data.createdByUid == request.auth.uid;
       allow delete: if false;
     }
 

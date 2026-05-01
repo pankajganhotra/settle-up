@@ -12,7 +12,8 @@ import 'primary_button.dart';
 
 /// Phone-number-driven member picker. Searches existing real users by phone;
 /// if none match, lets the inviter create a ghost placeholder. Resolves with
-/// the picked [AppUser] (real or newly-created ghost), or null on cancel.
+/// the picked [Participant] — either a real user or a newly-created ghost —
+/// or null on cancel.
 ///
 /// Use via [showMemberPicker].
 class MemberPickerSheet extends StatefulWidget {
@@ -112,13 +113,13 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
 
     setState(() => _creating = true);
     final ghost =
-        await context.read<AppProvider>().firestoreService.users.createGhost(
+        await context.read<AppProvider>().firestoreService.ghosts.createGhost(
               name: name,
               phoneNumber: phone,
               createdByUid: me.id,
             );
     if (!mounted) return;
-    Navigator.pop(context, ghost);
+    Navigator.pop<Participant>(context, GhostParticipant(ghost));
   }
 
   @override
@@ -161,7 +162,8 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
             const SizedBox(height: 6),
             ..._matches.map((u) => InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => Navigator.pop(context, u),
+                  onTap: () =>
+                      Navigator.pop<Participant>(context, RealParticipant(u)),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
@@ -229,12 +231,12 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
   }
 }
 
-Future<AppUser?> showMemberPicker(
+Future<Participant?> showMemberPicker(
   BuildContext context, {
   Set<String> excludeUids = const {},
   String title = 'Add member',
 }) async {
-  return showModalBottomSheet<AppUser>(
+  return showModalBottomSheet<Participant>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
