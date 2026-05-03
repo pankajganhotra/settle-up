@@ -14,6 +14,10 @@ class Expense {
   final String groupId;
   final String? groupName;
 
+  /// ISO 4217 currency code, e.g. 'USD'. Defaults to the app's default
+  /// currency when not specified at creation time.
+  final String currency;
+
   /// Per-payer ledger. Always non-empty; sums to [amount].
   final List<SplitEntry> paidByShares;
 
@@ -33,6 +37,7 @@ class Expense {
     required this.amount,
     required this.groupId,
     this.groupName,
+    this.currency = 'USD',
     required this.paidByShares,
     required this.splits,
     this.splitType = SplitType.equally,
@@ -90,6 +95,7 @@ class Expense {
         amount: (m['amount'] as num).toDouble(),
         groupId: m['groupId'] as String,
         groupName: m['groupName'] as String?,
+        currency: (m['currency'] as String?) ?? 'USD',
         paidByShares: (m['paidByShares'] as List)
             .map((e) => SplitEntry.fromMap(e as Map<String, dynamic>))
             .toList(),
@@ -112,6 +118,7 @@ class Expense {
         'amount': amount,
         'groupId': groupId,
         'groupName': groupName,
+        'currency': currency,
         'paidByShares': paidByShares.map((s) => s.toMap()).toList(),
         'paidByIds': paidByIds,
         'splits': splits.map((s) => s.toMap()).toList(),
@@ -128,6 +135,7 @@ class Expense {
     double? amount,
     String? groupId,
     String? groupName,
+    String? currency,
     List<SplitEntry>? paidByShares,
     List<SplitEntry>? splits,
     SplitType? splitType,
@@ -143,6 +151,7 @@ class Expense {
         amount: amount ?? this.amount,
         groupId: groupId ?? this.groupId,
         groupName: groupName ?? this.groupName,
+        currency: currency ?? this.currency,
         paidByShares: paidByShares ?? this.paidByShares,
         splits: splits ?? this.splits,
         splitType: splitType ?? this.splitType,

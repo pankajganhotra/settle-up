@@ -3,11 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // ── Palette ──────────────────────────────────────────────
-  static const Color bg         = Color(0xFF111111);
-  static const Color surface    = Color(0xFF1A1A1A);
-  static const Color surfaceAlt = Color(0xFF1E1E1E);
-  static const Color border     = Color(0xFF2A2A2A);
-  static const Color divider    = Color(0xFF1D1D1D);
+  static const Color bg         = Color(0xFF1E1E1E);
+  static const Color surface    = Color(0xFF2A2A2A);
+  static const Color surfaceAlt = Color(0xFF333333);
+  static const Color border     = Color(0xFF404040);
+  static const Color divider    = Color(0xFF2D2D2D);
 
   static const Color textPrimary   = Color(0xFFF0F0F0);
   static const Color textSecondary = Color(0xFFAAAAAA);

@@ -6,6 +6,7 @@ import 'package:settle_up/providers/app_provider.dart';
 import 'package:settle_up/models/models.dart';
 import 'package:settle_up/utils/split_calculator.dart';
 import 'package:settle_up/widgets/common_widgets.dart';
+import 'package:settle_up/widgets/currency_dropdown.dart';
 
 class EditExpenseScreen extends StatefulWidget {
   final Expense expense;
@@ -20,6 +21,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
   late final TextEditingController _titleCtrl;
   late String _emoji;
   late SplitType _splitType;
+  late String _currency;
 
   SplitResult? _splitResult;
   // Mirrors editor's onChanged third arg. Always non-empty after first emit.
@@ -46,6 +48,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
     _titleCtrl = TextEditingController(text: widget.expense.title);
     _emoji = widget.expense.emoji;
     _splitType = widget.expense.splitType;
+    _currency = widget.expense.currency;
     _paidByShares = widget.expense.paidByShares;
   }
 
@@ -85,6 +88,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
           _titleCtrl.text.trim().isEmpty ? 'Expense' : _titleCtrl.text.trim(),
       emoji: _emoji,
       amount: _amount,
+      currency: _currency,
       paidByShares: _paidByShares,
       splits: result.splits,
       splitType: _splitType,
@@ -158,20 +162,20 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                     Text('AMOUNT', style: AppTheme.sectionTitle),
                     const SizedBox(height: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: AppTheme.surfaceAlt,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppTheme.border),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text('\$',
-                              style: AppTheme.displayLarge.copyWith(
-                                  color: AppTheme.textMuted,
-                                  fontWeight: FontWeight.w300,
-                                  fontSize: 36)),
+                          CurrencyDropdown(
+                            value: _currency,
+                            onChanged: (v) => setState(() => _currency = v),
+                          ),
+                          const SizedBox(width: 8),
                           IntrinsicWidth(
                             child: TextField(
                               controller: _amountCtrl,

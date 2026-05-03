@@ -60,11 +60,13 @@ class HomeScreen extends StatelessWidget {
                         Text('NET BALANCE', style: AppTheme.sectionTitle),
                         const SizedBox(height: 12),
                         Text(
-                          '${provider.netBalance >= 0 ? '+' : ''}\$${provider.netBalance.abs().toStringAsFixed(2)}',
+                          '${provider.netBalance > 0.005 ? '+' : provider.netBalance < -0.005 ? '-' : ''}\$${provider.netBalance.abs().toStringAsFixed(2)}',
                           style: AppTheme.displayLarge.copyWith(
-                            color: provider.netBalance >= 0
+                            color: provider.netBalance > 0.005
                                 ? AppTheme.positive
-                                : AppTheme.negative,
+                                : provider.netBalance < -0.005
+                                    ? AppTheme.negative
+                                    : AppTheme.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 16),

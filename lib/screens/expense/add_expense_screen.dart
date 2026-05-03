@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
+import '../../utils/currencies.dart';
 import '../../utils/split_calculator.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/currency_dropdown.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Group? preselectedGroup;
@@ -23,6 +25,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _titleCtrl = TextEditingController();
   String _emoji = '💰';
   Group? _selectedGroup;
+  String _currency = kDefaultCurrency;
 
   // Latest editor state, kept in sync via SplitEditor.onChanged.
   SplitResult? _splitResult;
@@ -36,6 +39,16 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   void initState() {
     super.initState();
     _selectedGroup = widget.preselectedGroup;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Default currency from the user's profile, once available.
+    final userCcy = context.read<AppProvider>().currentUser?.defaultCurrency;
+    if (userCcy != null && userCcy.isNotEmpty && _currency == kDefaultCurrency) {
+      _currency = userCcy;
+    }
   }
 
   @override
@@ -57,6 +70,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       emoji: _emoji,
       amount: _amount,
       group: _selectedGroup!,
+      currency: _currency,
       paidByShares: _paidByShares,
       splits: result.splits,
       splitType: _splitType,
@@ -97,7 +111,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           Text('Expense added!', style: AppTheme.headingMedium),
           const SizedBox(height: 8),
           Text(
-            'Split \$${_amountCtrl.text} for "${_titleCtrl.text.isEmpty ? 'Expense' : _titleCtrl.text}" added successfully.',
+            'Split ${formatAmount(_amount, _currency)} for "${_titleCtrl.text.isEmpty ? 'Expense' : _titleCtrl.text}" added successfully.',
             style: AppTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -176,20 +190,20 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         Text('AMOUNT', style: AppTheme.sectionTitle),
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 24),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
           decoration: BoxDecoration(
-            color: AppTheme.surface,
+            color: AppTheme.surfaceAlt,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.border),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('\$',
-                  style: AppTheme.displayLarge.copyWith(
-                      color: AppTheme.textMuted,
-                      fontWeight: FontWeight.w300,
-                      fontSize: 36)),
+              CurrencyDropdown(
+                value: _currency,
+                onChanged: (v) => setState(() => _currency = v),
+              ),
+              const SizedBox(width: 8),
               IntrinsicWidth(
                 child: TextField(
                   controller: _amountCtrl,

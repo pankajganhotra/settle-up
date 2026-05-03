@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
 import '../../../models/models.dart';
+import '../../../utils/currencies.dart';
 import '../../../widgets/common_widgets.dart';
 import '../settle_screen.dart';
 
@@ -63,7 +64,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                     Text(expense.title, style: AppTheme.headingLarge.copyWith(fontSize: 22)),
                     const SizedBox(height: 8),
                     Text(
-                      '\$${expense.amount.toStringAsFixed(2)}',
+                      formatAmount(expense.amount, expense.currency),
                       style: AppTheme.displayLarge.copyWith(
                         color: AppTheme.textPrimary, fontSize: 36,
                       ),
@@ -92,7 +93,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                       const Divider(height: 20),
                       _DetailRow(
                         label: 'Per person',
-                        value: Text('\$${perPerson.toStringAsFixed(2)}',
+                        value: Text(formatAmount(perPerson, expense.currency),
                             style: AppTheme.bodyLarge.copyWith(
                               fontSize: 14, fontWeight: FontWeight.w600,
                               color: AppTheme.textSecondary,
@@ -163,7 +164,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '\$${split.amount.toStringAsFixed(2)}',
+                                  formatAmount(split.amount, expense.currency),
                                   style: AppTheme.bodyMedium.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -224,7 +225,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '\$${p.amount.toStringAsFixed(2)}',
+                                    formatAmount(p.amount, expense.currency),
                                     style: AppTheme.bodyMedium.copyWith(
                                       fontWeight: FontWeight.w600,
                                       color: AppTheme.positive,
