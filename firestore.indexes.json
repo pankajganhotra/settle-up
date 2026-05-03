@@ -17,14 +17,6 @@
       ]
     },
     {
-      "collectionGroup": "expenses",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "groupId", "order": "ASCENDING" },
-        { "fieldPath": "date", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "settlements",
       "queryScope": "COLLECTION",
       "fields": [

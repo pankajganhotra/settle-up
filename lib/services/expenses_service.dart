@@ -25,14 +25,6 @@ class ExpensesService {
         .map(_liveOnly);
   }
 
-  Stream<List<Expense>> expensesForGroup(String groupId) {
-    return _expenses
-        .where('groupId', isEqualTo: groupId)
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map(_liveOnly);
-  }
-
   Future<Expense> addExpense({
     required String title,
     required String emoji,

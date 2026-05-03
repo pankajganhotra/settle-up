@@ -17,14 +17,20 @@ class GroupDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
+    // Filter the provider's already-subscribed expense list by group rather
+    // than opening a separate `expensesForGroup` stream — avoids a redundant
+    // Firestore subscription and the rules-vs-query mismatch that an
+    // unfiltered group query would hit (read rule requires the requester's
+    // uid in `participantIds`).
+    final expenses = provider.expenses
+        .where((e) => e.groupId == group.id)
+        .toList(growable: false);
 
     return Scaffold(
       backgroundColor: AppTheme.bg,
       body: SafeArea(
-        child: StreamBuilder<List<Expense>>(
-          stream: provider.firestoreService.expensesForGroup(group.id),
-          builder: (context, snap) {
-            final expenses = snap.data ?? [];
+        child: Builder(
+          builder: (context) {
             return CustomScrollView(
               slivers: [
                 // ── App bar ──────────────────────────────

@@ -242,6 +242,17 @@ Verify after 1.1 lands.
 screen. If empty: log the `expensesForGroup` stream output, check
 Firestore rule denial, check index. Fix root cause.
 
+**Status (2026-05-03).** Done. Root cause: `ExpensesService.expensesForGroup`
+filtered only by `groupId`, but the read rule requires
+`auth.uid in resource.data.participantIds`. Firestore rules don't act as
+filters — a list query whose constraints don't prove every matching doc
+is readable is rejected wholesale (the entire stream returns empty /
+permission_denied). Fix: dropped the dedicated stream and switched
+`group_detail_screen` to filter the provider's already-subscribed
+`expenses` list by `groupId` client-side. Removed dead methods on
+`ExpensesService` / `FirestoreService` and the now-unused
+`expenses(groupId, date)` composite index.
+
 ### 4.2 FAB on group detail
 **Current state.** Only shell has a FAB
 (`shell_screen.dart:38`). Group detail has a "+ Add" inline button

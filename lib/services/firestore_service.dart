@@ -54,8 +54,6 @@ class FirestoreService {
   // ── Expenses ─────────────────────────────────────────────
   Stream<List<Expense>> expensesForUser(String userId) =>
       expenses.expensesForUser(userId);
-  Stream<List<Expense>> expensesForGroup(String groupId) =>
-      expenses.expensesForGroup(groupId);
   Future<Expense> addExpense({
     required String title,
     required String emoji,
