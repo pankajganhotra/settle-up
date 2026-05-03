@@ -9,7 +9,9 @@ sealed class Participant {
   String get name;
   String? get photoUrl;
   String get initials;
+  String get countryCode;
   String get phoneNumber;
+  String get e164;
   bool get isGhost;
 }
 
@@ -26,7 +28,11 @@ class RealParticipant extends Participant {
   @override
   String get initials => user.initials;
   @override
+  String get countryCode => user.countryCode;
+  @override
   String get phoneNumber => user.phoneNumber;
+  @override
+  String get e164 => user.e164;
   @override
   bool get isGhost => false;
 }
@@ -44,7 +50,11 @@ class GhostParticipant extends Participant {
   @override
   String get initials => ghost.initials;
   @override
+  String get countryCode => ghost.countryCode;
+  @override
   String get phoneNumber => ghost.phoneNumber;
+  @override
+  String get e164 => ghost.e164;
   @override
   bool get isGhost => true;
 

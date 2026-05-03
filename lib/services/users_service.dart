@@ -16,9 +16,15 @@ class UsersService {
   }
 
   /// Search real users by phone. Used by add-friend / add-member flows.
-  Future<List<AppUser>> searchUsersByPhone(String phoneNumber) async {
+  /// [countryCode] is the dial prefix including '+' (e.g. '+91');
+  /// [phoneNumber] is national digits only.
+  Future<List<AppUser>> searchUsersByPhone({
+    required String countryCode,
+    required String phoneNumber,
+  }) async {
     final snap = await _users
-        .where('phoneNumber', isEqualTo: phoneNumber.trim())
+        .where('countryCode', isEqualTo: countryCode)
+        .where('phoneNumber', isEqualTo: phoneNumber)
         .limit(5)
         .get();
     return snap.docs

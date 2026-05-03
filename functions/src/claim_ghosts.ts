@@ -16,11 +16,12 @@ export const onUserCreatedClaimGhosts = onDocumentCreated(
     const newUser = snap.data();
     if (!newUser) return;
     // Trigger fires on real-user creation only; ghosts live in /ghosts/.
+    const countryCode = (newUser.countryCode as string | undefined)?.trim();
     const phone = (newUser.phoneNumber as string | undefined)?.trim();
-    if (!phone) return;
+    if (!countryCode || !phone) return;
     const newUid = event.params.uid;
     const actorName = (newUser.name as string | undefined) ?? "User";
-    await runClaim(newUid, phone, actorName);
+    await runClaim(newUid, countryCode, phone, actorName);
   }
 );
 
@@ -34,18 +35,27 @@ export const claimGhostsByPhone = onCall(async (req) => {
   if (!uid) throw new HttpsError("unauthenticated", "Sign in required.");
   const userDoc = await admin.firestore().doc(`users/${uid}`).get();
   const userData = userDoc.data();
+  const countryCode = (userData?.countryCode as string | undefined)?.trim();
   const phone = (userData?.phoneNumber as string | undefined)?.trim();
-  if (!phone) throw new HttpsError("failed-precondition", "No phone on profile.");
+  if (!countryCode || !phone) {
+    throw new HttpsError("failed-precondition", "No phone on profile.");
+  }
   const actorName = (userData?.name as string | undefined) ?? "User";
-  const result = await runClaim(uid, phone, actorName);
+  const result = await runClaim(uid, countryCode, phone, actorName);
   return result;
 });
 
-async function runClaim(newUid: string, phone: string, actorName: string) {
+async function runClaim(
+  newUid: string,
+  countryCode: string,
+  phone: string,
+  actorName: string
+) {
   const db = admin.firestore();
 
   const ghostSnap = await db
     .collection("ghosts")
+    .where("countryCode", "==", countryCode)
     .where("phoneNumber", "==", phone)
     .get();
 
@@ -209,7 +219,9 @@ async function runClaim(newUid: string, phone: string, actorName: string) {
     }
   }
 
-  logger.info(`[claimGhosts] phone=${phone} ghosts=${ghostCount} rewrites=${rewrites}`);
+  logger.info(
+    `[claimGhosts] phone=${countryCode}${phone} ghosts=${ghostCount} rewrites=${rewrites}`
+  );
   return { rewrites, ghosts: ghostCount };
 
   async function groupMemberIds(groupId: string): Promise<string[]> {

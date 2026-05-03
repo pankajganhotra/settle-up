@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../theme.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../utils/country_codes.dart';
 import 'app_text_field.dart';
 import 'avatar.dart';
 import 'bottom_sheet_scaffold.dart';
+import 'country_code_picker.dart';
 import 'ghost_badge.dart';
 import 'primary_button.dart';
 
@@ -34,14 +37,14 @@ class MemberPickerSheet extends StatefulWidget {
 class _MemberPickerSheetState extends State<MemberPickerSheet> {
   final _phoneCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  String _dialCode = kDefaultDialCode;
   Timer? _debounce;
   bool _searching = false;
   bool _creating = false;
-  // Phone string for which `_matches` is current. null = no search has
-  // completed yet. Compared against the live phone field to know if the
-  // ghost-add panel should show. Kept separate so we don't toggle
-  // `_searched` off/on on every keystroke (caused the panel to flicker).
-  String? _matchedPhone;
+
+  /// "<dialCode>-<digits>" key for which `_matches` is current.
+  /// null = no search has completed yet.
+  String? _matchedKey;
   List<AppUser> _matches = [];
 
   @override
@@ -59,16 +62,16 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
     super.dispose();
   }
 
+  String get _digits => digitsOnly(_phoneCtrl.text);
+  String get _liveKey => '$_dialCode-$_digits';
+
   void _onPhoneChanged() {
     _debounce?.cancel();
-    final phone = _phoneCtrl.text.trim();
-    if (phone.length < 4) {
-      // Only clear results when the field is actually below the search
-      // threshold — don't blow away the panel mid-typing.
-      if (_matchedPhone != null || _matches.isNotEmpty) {
+    if (_digits.length < 4) {
+      if (_matchedKey != null || _matches.isNotEmpty) {
         setState(() {
           _matches = [];
-          _matchedPhone = null;
+          _matchedKey = null;
         });
       }
       return;
@@ -77,47 +80,46 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
   }
 
   Future<void> _runSearch() async {
-    final phone = _phoneCtrl.text.trim();
-    if (phone.isEmpty) return;
+    final digits = _digits;
+    final dial = _dialCode;
+    if (digits.isEmpty) return;
     setState(() => _searching = true);
     final results = await context
         .read<AppProvider>()
         .firestoreService
         .users
-        .searchUsersByPhone(phone);
+        .searchUsersByPhone(countryCode: dial, phoneNumber: digits);
     if (!mounted) return;
     setState(() {
       _searching = false;
-      _matchedPhone = phone;
+      _matchedKey = '$dial-$digits';
       _matches = results
           .where((u) => !widget.excludeUids.contains(u.id))
           .toList();
     });
   }
 
-  // Show the "add as ghost" panel only when the latest *completed* search
-  // matches the current phone input AND found nothing. Mid-typing (when
-  // _matchedPhone lags the field) we keep the previous UI state, which is
-  // what removes the flicker.
-  bool get _showGhostPanel {
-    final phone = _phoneCtrl.text.trim();
-    return _matchedPhone == phone && _matches.isEmpty && phone.length >= 4;
-  }
+  bool get _showGhostPanel =>
+      _matchedKey == _liveKey && _matches.isEmpty && _digits.length >= 4;
 
   Future<void> _createGhost() async {
-    final phone = _phoneCtrl.text.trim();
+    final digits = _digits;
     final name = _nameCtrl.text.trim();
-    if (phone.isEmpty || name.isEmpty) return;
+    if (digits.isEmpty || name.isEmpty) return;
     final me = context.read<AppProvider>().currentUser;
     if (me == null) return;
 
     setState(() => _creating = true);
-    final ghost =
-        await context.read<AppProvider>().firestoreService.ghosts.createGhost(
-              name: name,
-              phoneNumber: phone,
-              createdByUid: me.id,
-            );
+    final ghost = await context
+        .read<AppProvider>()
+        .firestoreService
+        .ghosts
+        .createGhost(
+          name: name,
+          countryCode: _dialCode,
+          phoneNumber: digits,
+          createdByUid: me.id,
+        );
     if (!mounted) return;
     Navigator.pop<Participant>(context, GhostParticipant(ghost));
   }
@@ -133,13 +135,29 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
           const SizedBox(height: 18),
           Text('PHONE NUMBER', style: AppTheme.sectionTitle),
           const SizedBox(height: 8),
-          AppTextField(
-            hint: '+1 415 555 0123',
-            controller: _phoneCtrl,
-            keyboardType: TextInputType.phone,
+          Row(
+            children: [
+              CountryCodePicker(
+                dialCode: _dialCode,
+                onChanged: (v) {
+                  setState(() => _dialCode = v);
+                  _onPhoneChanged();
+                },
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AppTextField(
+                  hint: '415 555 0123',
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
-          // Status row beneath the field
           SizedBox(
             height: 18,
             child: _searching
@@ -177,7 +195,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                               Text(u.name,
                                   style: AppTheme.bodyLarge.copyWith(fontSize: 14)),
                               const SizedBox(height: 2),
-                              Text(u.phoneNumber, style: AppTheme.labelSmall),
+                              Text(u.e164, style: AppTheme.labelSmall),
                             ],
                           ),
                         ),

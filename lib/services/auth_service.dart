@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
+import '../utils/country_codes.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -84,10 +85,12 @@ class AuthService {
       return AppUser.fromMap(doc.id, doc.data()!);
     }
     final trimmed = name?.trim();
+    final parsed = parseE164(firebaseUser.phoneNumber ?? '');
     final appUser = AppUser(
       id: firebaseUser.uid,
       name: (trimmed != null && trimmed.isNotEmpty) ? trimmed : 'User',
-      phoneNumber: firebaseUser.phoneNumber ?? '',
+      countryCode: parsed.dialCode,
+      phoneNumber: parsed.number,
       photoUrl: firebaseUser.photoURL,
       createdAt: DateTime.now(),
     );

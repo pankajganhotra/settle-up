@@ -220,7 +220,7 @@ class _FriendDetailSheet extends StatelessWidget {
           const SizedBox(height: 12),
           Text(fb.user.name, style: AppTheme.headingMedium),
           const SizedBox(height: 4),
-          Text(fb.user.phoneNumber, style: AppTheme.bodyMedium),
+          Text(fb.user.e164, style: AppTheme.bodyMedium),
           const SizedBox(height: 20),
 
           // Balance

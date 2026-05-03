@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme.dart';
 
 class AppTextField extends StatelessWidget {
@@ -8,6 +9,7 @@ class AppTextField extends StatelessWidget {
   final bool obscure;
   final Widget? prefix;
   final String? Function(String?)? validator;
+  final List<TextInputFormatter>? inputFormatters;
 
   const AppTextField({
     super.key,
@@ -17,6 +19,7 @@ class AppTextField extends StatelessWidget {
     this.obscure = false,
     this.prefix,
     this.validator,
+    this.inputFormatters,
   });
 
   @override
@@ -27,6 +30,7 @@ class AppTextField extends StatelessWidget {
       obscureText: obscure,
       style: AppTheme.bodyLarge,
       validator: validator,
+      inputFormatters: inputFormatters,
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: prefix,

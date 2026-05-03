@@ -3,6 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class GhostUser {
   final String id;
   final String name;
+
+  /// Dial prefix including the leading '+', e.g. '+91'. Empty string means
+  /// the inviter didn't supply a country code (rare; only legacy ghosts).
+  final String countryCode;
+
+  /// National-format digits only (no spaces, no leading '+', no country code).
   final String phoneNumber;
   final String? photoUrl;
   final DateTime createdAt;
@@ -12,12 +18,16 @@ class GhostUser {
   const GhostUser({
     required this.id,
     required this.name,
+    required this.countryCode,
     required this.phoneNumber,
     this.photoUrl,
     required this.createdAt,
     this.createdByUid,
     this.claimedByUid,
   });
+
+  /// E.164-formatted phone, e.g. '+919876543210'.
+  String get e164 => '$countryCode$phoneNumber';
 
   bool get isClaimed => claimedByUid != null;
 
@@ -32,6 +42,7 @@ class GhostUser {
   factory GhostUser.fromMap(String id, Map<String, dynamic> m) => GhostUser(
         id: id,
         name: m['name'] as String,
+        countryCode: (m['countryCode'] as String?) ?? '',
         phoneNumber: (m['phoneNumber'] as String?) ?? '',
         photoUrl: m['photoUrl'] as String?,
         createdAt: (m['createdAt'] as Timestamp).toDate(),
@@ -41,16 +52,17 @@ class GhostUser {
 
   Map<String, dynamic> toMap() => {
         'name': name,
+        'countryCode': countryCode,
         'phoneNumber': phoneNumber,
         'photoUrl': photoUrl,
         'createdAt': Timestamp.fromDate(createdAt),
-        'isGhost': true,
         if (createdByUid != null) 'createdByUid': createdByUid,
         if (claimedByUid != null) 'claimedByUid': claimedByUid,
       };
 
   GhostUser copyWith({
     String? name,
+    String? countryCode,
     String? phoneNumber,
     String? photoUrl,
     String? claimedByUid,
@@ -58,6 +70,7 @@ class GhostUser {
       GhostUser(
         id: id,
         name: name ?? this.name,
+        countryCode: countryCode ?? this.countryCode,
         phoneNumber: phoneNumber ?? this.phoneNumber,
         photoUrl: photoUrl ?? this.photoUrl,
         createdAt: createdAt,

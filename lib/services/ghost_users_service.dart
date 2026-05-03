@@ -48,6 +48,7 @@ class GhostUsersService {
   /// references to the ghost when a real user signs up with the same phone.
   Future<GhostUser> createGhost({
     required String name,
+    required String countryCode,
     required String phoneNumber,
     required String createdByUid,
   }) async {
@@ -55,6 +56,7 @@ class GhostUsersService {
     final ghost = GhostUser(
       id: id,
       name: name,
+      countryCode: countryCode,
       phoneNumber: phoneNumber.trim(),
       createdAt: DateTime.now(),
       createdByUid: createdByUid,

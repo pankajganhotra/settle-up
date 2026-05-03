@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
+import '../../utils/country_codes.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/country_code_picker.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _nameCtrl  = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _codeCtrl  = TextEditingController();
+  String _dialCode = kDefaultDialCode;
 
   String _submittedPhone = '';
 
@@ -36,12 +40,12 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _sendCode() async {
     if (!_phoneFormKey.currentState!.validate()) return;
     final provider = context.read<AppProvider>();
-    final phone = _phoneCtrl.text.trim();
-    final ok = await provider.sendOtp(phone);
+    final e164 = e164Of(_dialCode, _phoneCtrl.text);
+    final ok = await provider.sendOtp(e164);
     if (!mounted) return;
     if (ok) {
       setState(() {
-        _submittedPhone = phone;
+        _submittedPhone = e164;
         _step = _Step.code;
       });
     } else if (provider.error != null) {
@@ -140,17 +144,32 @@ class _LoginScreenState extends State<LoginScreen> {
             keyboardType: TextInputType.name,
           ),
           const SizedBox(height: 12),
-          AppTextField(
-            hint: '+1 415 555 0123',
-            controller: _phoneCtrl,
-            keyboardType: TextInputType.phone,
-            validator: (v) {
-              final s = v?.trim() ?? '';
-              if (!s.startsWith('+') || s.length < 8) {
-                return 'Enter phone in +country format';
-              }
-              return null;
-            },
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CountryCodePicker(
+                dialCode: _dialCode,
+                onChanged: (v) => setState(() => _dialCode = v),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AppTextField(
+                  hint: '415 555 0123',
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
+                  ],
+                  validator: (v) {
+                    final digits = digitsOnly(v ?? '');
+                    if (digits.length < 6) {
+                      return 'Enter your phone number';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 28),
           PrimaryButton(
