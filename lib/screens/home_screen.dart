@@ -7,6 +7,8 @@ import '../../models/models.dart';
 import '../../widgets/common_widgets.dart';
 import 'settle_screen.dart';
 import './expense/expense_detail_screen.dart';
+import 'owed_breakdown_screen.dart';
+import 'shell_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -29,21 +31,14 @@ class HomeScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Good morning,',
-                                style: AppTheme.labelSmall.copyWith(fontSize: 12)),
-                            const SizedBox(height: 3),
-                            Text(user?.name.split(' ').first ?? 'Friend',
-                                style: AppTheme.headingLarge),
-                          ],
-                        ),
-                      ),
-                      _NotifButton(onTap: () {}),
+                      Text('Good morning,',
+                          style: AppTheme.labelSmall.copyWith(fontSize: 12)),
+                      const SizedBox(height: 3),
+                      Text(user?.name.split(' ').first ?? 'Friend',
+                          style: AppTheme.headingLarge),
                     ],
                   ),
                 ),
@@ -78,6 +73,14 @@ class HomeScreen extends StatelessWidget {
                                 amount: provider.totalOwedToMe,
                                 color: AppTheme.positiveBg,
                                 textColor: AppTheme.positive,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const OwedBreakdownScreen(
+                                      direction: BreakdownDirection.owedToMe,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -87,6 +90,14 @@ class HomeScreen extends StatelessWidget {
                                 amount: provider.totalIOwe.abs(),
                                 color: AppTheme.negativeBg,
                                 textColor: AppTheme.negative,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const OwedBreakdownScreen(
+                                      direction: BreakdownDirection.iOwe,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -137,7 +148,8 @@ class HomeScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Recent',
                     action: 'See all',
-                    onAction: () {},
+                    onAction: () =>
+                        ShellScreen.tabIndex.value = ShellScreen.activityTab,
                   ),
                 ),
               ),
@@ -196,80 +208,49 @@ class HomeScreen extends StatelessWidget {
 
 // ── Sub-widgets ───────────────────────────────────────────────
 
-class _NotifButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _NotifButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.notifications_none_rounded,
-                color: AppTheme.textSecondary, size: 20),
-          ),
-          Positioned(
-            top: 1,
-            right: 1,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppTheme.accent,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MiniBalanceTile extends StatelessWidget {
   final String label;
   final double amount;
   final Color color;
   final Color textColor;
+  final VoidCallback? onTap;
 
   const _MiniBalanceTile({
     required this.label,
     required this.amount,
     required this.color,
     required this.textColor,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 10)),
-          const SizedBox(height: 4),
-          Text(
-            '\$${amount.toStringAsFixed(2)}',
-            style: TextStyle(
-              color: textColor,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
+    final radius = BorderRadius.circular(10);
+    return Material(
+      color: color,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 10)),
+              const SizedBox(height: 4),
+              Text(
+                '\$${amount.toStringAsFixed(2)}',
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

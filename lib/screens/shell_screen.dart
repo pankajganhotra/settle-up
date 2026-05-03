@@ -10,13 +10,21 @@ import '../theme.dart';
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
 
+  /// Drives the bottom-nav selection. Public so screens stacked deeper than
+  /// the shell (e.g. HomeScreen's "See all" → Activity) can switch tabs
+  /// without a Navigator push that would cover the shell chrome.
+  static final ValueNotifier<int> tabIndex = ValueNotifier<int>(0);
+
+  static const int homeTab = 0;
+  static const int groupsTab = 1;
+  static const int friendsTab = 2;
+  static const int activityTab = 3;
+
   @override
   State<ShellScreen> createState() => _ShellScreenState();
 }
 
 class _ShellScreenState extends State<ShellScreen> {
-  int _index = 0;
-
   static const _screens = [
     HomeScreen(),
     GroupsScreen(),
@@ -26,18 +34,25 @@ class _ShellScreenState extends State<ShellScreen> {
 
   void _onTap(int i) {
     HapticFeedback.lightImpact();
-    setState(() => _index = i);
+    ShellScreen.tabIndex.value = i;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar:  AppBar(title: const Text("Settle Up"),),
-      backgroundColor: AppTheme.bg,
-      body: IndexedStack(index: _index, children: _screens),
-      floatingActionButton: _AddButton(onTap: () => _showAddExpense(context)),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: _BottomNav(index: _index, onTap: _onTap),
+    return ValueListenableBuilder<int>(
+      valueListenable: ShellScreen.tabIndex,
+      builder: (context, index, _) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Settle Up')),
+          backgroundColor: AppTheme.bg,
+          body: IndexedStack(index: index, children: _screens),
+          floatingActionButton:
+              _AddButton(onTap: () => _showAddExpense(context)),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+          bottomNavigationBar: _BottomNav(index: index, onTap: _onTap),
+        );
+      },
     );
   }
 

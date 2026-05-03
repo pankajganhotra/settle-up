@@ -320,6 +320,17 @@ Render in two sections: "Friends" (real) and "Ghosts" (with a
 "Claim/Invite" CTA per ghost). Keep the existing filter chips (Owed /
 You owe / Settled).
 
+**Status (2026-05-03).** Done. `AppProvider` gained a
+`ghostsCreatedBy(uid)` subscription and a `friends` getter that unions
+`friendBalances` with zero-balance ghosts the user has created. Friends
+screen renders two sections (Friends / Ghosts) over the same filter
+chips; ghost rows show an "Invite" CTA in place of a balance badge.
+The picker exclusion list now uses the unified `friends` so already-
+added ghosts don't reappear in the search results. Note: persistent
+"explicitly added real friends" (real users with zero balance picked
+via search) still requires a per-user `friendUids` field that's out
+of scope for this pass — the picker keeps the existing snackbar nudge.
+
 ### 5.2 Tappable home tiles → per-friend breakdown
 **Current state.** `home_screen.dart:74-89` — tiles are static
 containers, no `InkWell`.
@@ -331,6 +342,13 @@ direction only. Reuses `friendBalances` filtered by sign.
 
 Add `lib/screens/owed_breakdown_screen.dart`.
 
+**Status (2026-05-03).** Done. `_MiniBalanceTile` rebuilt as a
+`Material + InkWell` so taps ripple. Each tile pushes
+`OwedBreakdownScreen` with the matching `BreakdownDirection`. The new
+screen lists each friend (sorted by absolute amount), shows a hero
+total in the direction's accent color, and tapping a row jumps to
+`SettleScreen` for that friend.
+
 ### 5.3 Wire "See all"
 **Current state.** `home_screen.dart:137` — `onAction: () {}` stub.
 
@@ -339,12 +357,23 @@ Add `lib/screens/owed_breakdown_screen.dart`.
 whichever doesn't break the back stack; tab-switch via shell controller
 is preferable).
 
+**Status (2026-05-03).** Done via tab switch. `ShellScreen` exposes a
+public `static final ValueNotifier<int> tabIndex` and named-tab
+constants (`homeTab`, `activityTab`, …). Shell wraps its body in a
+`ValueListenableBuilder<int>` so external mutations flip the
+IndexedStack live. Home's "See all" sets
+`ShellScreen.tabIndex.value = ShellScreen.activityTab` — no Navigator
+push, shell chrome / bottom nav / FAB stay in place.
+
 ### 5.4 Hide bell icon
 **Current state.** `home_screen.dart:46` — `_NotifButton` with empty
 `onTap`.
 
 **Decision.** Remove from the AppBar entirely until notifications are
 real. Re-introduce in a future PR with the notifications surface.
+
+**Status (2026-05-03).** Done. `_NotifButton` widget removed entirely
+from `home_screen.dart`; the header collapses to a single-column greeting.
 
 ---
 

@@ -19,12 +19,17 @@ class AppProvider extends ChangeNotifier {
   List<Settlement> _settlements = [];
   Map<String, double> _balances = {};
   Map<String, Participant> _participantCache = {};
+  /// Ghosts the current user has created (placeholder participants the user
+  /// added but who haven't been split with yet). Used so the friends list
+  /// surfaces zero-balance ghosts in addition to anyone with an open balance.
+  List<GhostUser> _myGhosts = [];
   String? _error;
   bool _isLoading = false;
 
   StreamSubscription<List<Group>>? _groupsSub;
   StreamSubscription<List<Expense>>? _expensesSub;
   StreamSubscription<List<Settlement>>? _settlementsSub;
+  StreamSubscription<List<GhostUser>>? _myGhostsSub;
 
   // ── Getters ──────────────────────────────────────────────
   AppState get appState        => _appState;
@@ -57,6 +62,28 @@ class AppProvider extends ChangeNotifier {
       ..sort((a, b) => b.balance.abs().compareTo(a.balance.abs()));
   }
 
+  /// Union of [friendBalances] and zero-balance ghosts the current user has
+  /// created — the source of truth for the Friends tab. Ghosts the user
+  /// created surface immediately so newly-invited placeholders don't disappear
+  /// until the first split. Sorted by absolute balance descending; zero-
+  /// balance entries land at the end in insertion (creation) order.
+  List<FriendBalance> get friends {
+    final byId = <String, FriendBalance>{};
+    for (final fb in friendBalances) {
+      byId[fb.user.id] = fb;
+    }
+    for (final g in _myGhosts) {
+      if (g.id == _currentUser?.id) continue;
+      byId.putIfAbsent(
+        g.id,
+        () => FriendBalance(user: GhostParticipant(g), balance: 0),
+      );
+    }
+    final out = byId.values.toList()
+      ..sort((a, b) => b.balance.abs().compareTo(a.balance.abs()));
+    return out;
+  }
+
   // ── Init ─────────────────────────────────────────────────
   AppProvider() {
     _authService.authStateChanges.listen(_onAuthStateChanged);
@@ -72,6 +99,7 @@ class AppProvider extends ChangeNotifier {
       _expenses = [];
       _balances = {};
       _participantCache = {};
+      _myGhosts = [];
       notifyListeners();
       return;
     }
@@ -89,6 +117,7 @@ class AppProvider extends ChangeNotifier {
       _loadGroups();
       _loadExpenses();
       _loadSettlements();
+      _loadMyGhosts();
       await _loadBalances();
       _appState = AppState.authenticated;
       debugPrint('[AppProvider] _initForUser complete → authenticated');
@@ -104,9 +133,11 @@ class AppProvider extends ChangeNotifier {
     await _groupsSub?.cancel();
     await _expensesSub?.cancel();
     await _settlementsSub?.cancel();
+    await _myGhostsSub?.cancel();
     _groupsSub = null;
     _expensesSub = null;
     _settlementsSub = null;
+    _myGhostsSub = null;
   }
 
   // ── Data loading ─────────────────────────────────────────
@@ -198,6 +229,30 @@ class AppProvider extends ChangeNotifier {
     );
   }
 
+  void _loadMyGhosts() {
+    if (_currentUser == null) return;
+    _myGhostsSub =
+        _firestoreService.ghosts.ghostsCreatedBy(_currentUser!.id).listen(
+      (ghosts) {
+        _myGhosts = ghosts;
+        // Seed the participant cache so userById resolves names for ghosts
+        // even when they have no balance yet.
+        final additions = {
+          for (final g in ghosts)
+            if (!_participantCache.containsKey(g.id))
+              g.id: GhostParticipant(g),
+        };
+        if (additions.isNotEmpty) {
+          _participantCache = {..._participantCache, ...additions};
+        }
+        notifyListeners();
+      },
+      onError: (e) {
+        debugPrint('[AppProvider] my-ghosts stream error: $e');
+      },
+    );
+  }
+
   Future<void> _loadBalances() async {
     if (_currentUser == null) return;
     _balances = await _firestoreService.computeBalances(_currentUser!.id);
@@ -251,6 +306,7 @@ class AppProvider extends ChangeNotifier {
     _expenses = [];
     _balances = {};
     _participantCache = {};
+    _myGhosts = [];
     _appState = AppState.unauthenticated;
     notifyListeners();
   }
