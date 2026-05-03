@@ -18,6 +18,11 @@ class Expense {
   /// currency when not specified at creation time.
   final String currency;
 
+  /// Auth uid of the user who created this expense. Drives Firestore
+  /// rule-checks for create/update so a user may log an expense on someone
+  /// else's behalf without being a payer or consumer.
+  final String createdBy;
+
   /// Per-payer ledger. Always non-empty; sums to [amount].
   final List<SplitEntry> paidByShares;
 
@@ -38,6 +43,7 @@ class Expense {
     required this.groupId,
     this.groupName,
     this.currency = 'USD',
+    required this.createdBy,
     required this.paidByShares,
     required this.splits,
     this.splitType = SplitType.equally,
@@ -96,6 +102,7 @@ class Expense {
         groupId: m['groupId'] as String,
         groupName: m['groupName'] as String?,
         currency: (m['currency'] as String?) ?? 'USD',
+        createdBy: (m['createdBy'] as String?) ?? '',
         paidByShares: (m['paidByShares'] as List)
             .map((e) => SplitEntry.fromMap(e as Map<String, dynamic>))
             .toList(),
@@ -119,6 +126,7 @@ class Expense {
         'groupId': groupId,
         'groupName': groupName,
         'currency': currency,
+        'createdBy': createdBy,
         'paidByShares': paidByShares.map((s) => s.toMap()).toList(),
         'paidByIds': paidByIds,
         'splits': splits.map((s) => s.toMap()).toList(),
@@ -152,6 +160,7 @@ class Expense {
         groupId: groupId ?? this.groupId,
         groupName: groupName ?? this.groupName,
         currency: currency ?? this.currency,
+        createdBy: createdBy,
         paidByShares: paidByShares ?? this.paidByShares,
         splits: splits ?? this.splits,
         splitType: splitType ?? this.splitType,

@@ -206,6 +206,16 @@ participant.
 **Work.** Update `_SplitResult.isValid`, remove auto-add-self in
 SplitEditor init, allow trash icon next to self chip. Update help text.
 
+**Status (2026-05-03).** Done. `Expense.createdBy` plumbed end-to-end;
+Firestore rule now allows creator OR payer to write. SplitEditor allows
+self-toggle in both Paid By (`_payerIds` no longer locks self) and Split
+With (`_includesSelfAsConsumer` flag); zero-payer is invalid, zero-
+consumer is valid (unallocated expense). `SplitCalculator.computeMulti`
+treats empty `participantIds` as valid empty splits. Edit-screen guard
+expanded to creator OR payer. Test
+`SplitCalculator.computeMulti rejects empty participant list` flipped
+to assert validity.
+
 ### 3.2 Ghost names in Paid By dropdown
 **Current state.** `expense.dart:95-108` `paidByLabel` uses
 `resolveName` which falls back to `'…'` when nil. Ghost users currently

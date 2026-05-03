@@ -254,13 +254,14 @@ void main() {
       expect(totalCents, 10000);
     });
 
-    test('rejects empty participant list', () {
+    test('empty participant list is valid (unallocated expense)', () {
       final r = SplitCalculator.computeMulti(
         amount: 100,
         type: SplitType.equally,
         participantIds: const [],
       );
-      expect(r.isValid, isFalse);
+      expect(r.isValid, isTrue);
+      expect(r.splits, isEmpty);
     });
   });
 

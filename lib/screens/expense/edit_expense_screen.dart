@@ -103,12 +103,14 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
     final me = provider.currentUser?.id;
     final expense = widget.expense;
 
-    if (me == null || !expense.paidByIds.contains(me)) {
-      // Defensive: caller should only push this for one of the payers.
+    final canEdit = me != null &&
+        (me == expense.createdBy || expense.paidByIds.contains(me));
+    if (!canEdit) {
+      // Defensive: caller should only push this for the creator or a payer.
       return Scaffold(
         backgroundColor: AppTheme.bg,
         body: Center(
-          child: Text('Only a payer can edit this expense.',
+          child: Text('Only the creator or a payer can edit this expense.',
               style: AppTheme.bodyMedium),
         ),
       );
@@ -248,6 +250,8 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                       initialSelectedNonPayerIds:
                           _initialSelectedNonPayers(allNonPayers, expense),
                       initialPaidByShares: expense.paidByShares,
+                      initialIncludesSelfAsConsumer:
+                          expense.splits.any((s) => s.userId == me),
                       onChanged: (result, type, paidByShares) {
                         _splitResult = result;
                         _splitType = type;

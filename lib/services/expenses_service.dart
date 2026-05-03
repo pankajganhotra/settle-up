@@ -40,6 +40,7 @@ class ExpensesService {
     required String groupId,
     required String groupName,
     required String currency,
+    required String createdBy,
     required List<SplitEntry> paidByShares,
     required List<SplitEntry> splits,
     required SplitType splitType,
@@ -48,6 +49,7 @@ class ExpensesService {
     final id = _uuid.v4();
     final now = DateTime.now();
     final participantIds = {
+      createdBy,
       ...paidByShares.map((s) => s.userId),
       ...splits.map((s) => s.userId),
     }.toList();
@@ -60,6 +62,7 @@ class ExpensesService {
       groupId: groupId,
       groupName: groupName,
       currency: currency,
+      createdBy: createdBy,
       paidByShares: paidByShares,
       splits: splits,
       splitType: splitType,
@@ -96,6 +99,7 @@ class ExpensesService {
   }) async {
     final now = DateTime.now();
     final participantIds = {
+      original.createdBy,
       ...paidByShares.map((s) => s.userId),
       ...splits.map((s) => s.userId),
     }.toList();

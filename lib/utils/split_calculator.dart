@@ -249,10 +249,12 @@ class SplitCalculator {
       );
     }
     if (participantIds.isEmpty) {
+      // No consumers = unallocated expense. Valid: payer logged it but no
+      // one owes anything. Balances are unaffected.
       return const SplitResult(
         splits: [],
         remaining: 0,
-        errorMessage: 'Pick at least one person to split with',
+        errorMessage: null,
       );
     }
     return switch (type) {

@@ -33,9 +33,15 @@ class SplitEditor extends StatefulWidget {
   /// For exact: dollars. For percent: percentage points.
   final Map<String, double> initialRawValues;
 
-  /// When editing a multi-payer expense, the per-payer amounts. The primary
-  /// payer ([payerId]) MUST appear in this list; null/empty means single-payer.
+  /// When editing an existing expense, the per-payer amounts as stored. May
+  /// contain any subset of group members (including or excluding [payerId] /
+  /// "self"). Null/empty defaults the editor to "[payerId] is the sole payer".
   final List<SplitEntry>? initialPaidByShares;
+
+  /// Whether `payerId` (i.e. "self") is initially included as a consumer in
+  /// the Split With list. Defaults to true for new expenses; pass false when
+  /// editing an existing expense whose split list omits self.
+  final bool initialIncludesSelfAsConsumer;
 
   final void Function(
       SplitResult result, SplitType type, List<SplitEntry> paidByShares)
@@ -54,6 +60,7 @@ class SplitEditor extends StatefulWidget {
     this.initialSelectedNonPayerIds = const {},
     this.initialRawValues = const {},
     this.initialPaidByShares,
+    this.initialIncludesSelfAsConsumer = true,
     this.trailing,
   });
 
@@ -69,34 +76,45 @@ class _SplitEditorState extends State<SplitEditor> {
   final Map<String, TextEditingController> _exactCtrls = {};
   final Map<String, TextEditingController> _percentCtrls = {};
 
-  // ── Multi-payer state ────────────────────────────────────────────────
-  /// All payer userIds. Primary payer ([widget.payerId]) is always present.
-  /// Single-payer when length == 1; multi when 2+.
+  // ── Payer state ──────────────────────────────────────────────────────
+  /// All payer userIds. May or may not contain [widget.payerId] (= "self").
+  /// Empty → no payer picked (invalid). Length 1 → single payer (no per-payer
+  /// controllers; payer pays full amount). Length 2+ → multi-payer with a
+  /// controller per payer.
   late Set<String> _payerIds;
-  /// Per-payer paid amount controller. Only populated when multi-payer mode
-  /// is active (i.e. `_payerIds.length > 1`).
+
+  /// Per-payer paid-amount controller. Only populated in multi-payer mode.
   final Map<String, TextEditingController> _paidCtrls = {};
 
+  /// Whether self ([widget.payerId]) is included in the Split With list as
+  /// a consumer. Independent of payer status — self can pay without
+  /// consuming, or consume without paying.
+  late bool _includesSelfAsConsumer;
+
   bool get _isMultiPayer => _payerIds.length > 1;
+  String? get _solePayerId => _payerIds.length == 1 ? _payerIds.first : null;
 
   @override
   void initState() {
     super.initState();
     _splitType = widget.initialSplitType;
     _selectedMemberIds = Set.of(widget.initialSelectedNonPayerIds);
+    _includesSelfAsConsumer = widget.initialIncludesSelfAsConsumer;
 
     // Seed payer state from initialPaidByShares (edit mode) or default to
-    // single-payer with the primary payer.
+    // self-as-sole-payer for new expenses.
     final initialShares = widget.initialPaidByShares ?? const [];
-    if (initialShares.length > 1) {
-      _payerIds = {widget.payerId, ...initialShares.map((s) => s.userId)};
+    if (initialShares.isEmpty) {
+      _payerIds = {widget.payerId};
+    } else if (initialShares.length == 1) {
+      _payerIds = {initialShares.first.userId};
+    } else {
+      _payerIds = initialShares.map((s) => s.userId).toSet();
       for (final share in initialShares) {
         _paidCtrls[share.userId] = TextEditingController(
           text: share.amount.toStringAsFixed(2),
         )..addListener(_emit);
       }
-    } else {
-      _payerIds = {widget.payerId};
     }
 
     if (widget.initialRawValues.isNotEmpty) {
@@ -151,18 +169,22 @@ class _SplitEditorState extends State<SplitEditor> {
   }
 
   /// Consumers in the "split with" list (the SPLIT WITH section), in the
-  /// canonical order: primary payer first, then group members in order.
+  /// canonical order: self first (when included), then group members in order.
   List<String> _includedConsumerIds() {
     final selected = _selectedMemberIds.isEmpty
         ? widget.allNonPayerMemberIds
         : widget.allNonPayerMemberIds.where(_selectedMemberIds.contains).toList();
-    return [widget.payerId, ...selected];
+    return [
+      if (_includesSelfAsConsumer) widget.payerId,
+      ...selected,
+    ];
   }
 
-  /// Build the multi-payer paid-by ledger from controller values.
+  /// Build the multi-payer paid-by ledger from controller values, in the
+  /// canonical row order (self first when paying, then group members in order).
   List<SplitEntry> _currentPaidByShares() {
     final ordered = [
-      widget.payerId,
+      if (_payerIds.contains(widget.payerId)) widget.payerId,
       ...widget.allNonPayerMemberIds.where(_payerIds.contains),
     ];
     return [
@@ -175,6 +197,17 @@ class _SplitEditorState extends State<SplitEditor> {
   }
 
   ({SplitResult result, List<SplitEntry> paidByShares}) _compute() {
+    if (_payerIds.isEmpty) {
+      return (
+        result: SplitResult(
+          splits: const [],
+          remaining: widget.amount,
+          errorMessage: 'Pick at least one payer',
+        ),
+        paidByShares: const [],
+      );
+    }
+
     if (_isMultiPayer) {
       final shares = _currentPaidByShares();
       final paidSum = shares.fold<double>(0, (s, e) => s + e.amount);
@@ -206,36 +239,64 @@ class _SplitEditorState extends State<SplitEditor> {
       return (result: res, paidByShares: shares);
     }
 
-    // Single-payer. SplitCalculator returns non-payer entries only; expand
-    // here to a full per-consumer ledger so the model stays uniform.
-    final res = SplitCalculator.compute(
+    // Single-payer. The sole payer may or may not be self.
+    final solePayer = _solePayerId!;
+    final paidByShares = [
+      SplitEntry(userId: solePayer, amount: widget.amount),
+    ];
+    final consumers = _includedConsumerIds();
+
+    if (consumers.isEmpty) {
+      // Unallocated single-payer expense — payer logged it, no one consumes.
+      return (
+        result: const SplitResult(
+          splits: [],
+          remaining: 0,
+          errorMessage: null,
+        ),
+        paidByShares: paidByShares,
+      );
+    }
+
+    if (consumers.contains(solePayer)) {
+      // Payer is also a consumer → use the optimized single-payer compute
+      // which derives the payer's implicit share by subtraction.
+      final res = SplitCalculator.compute(
+        amount: widget.amount,
+        type: _splitType,
+        payerId: solePayer,
+        includedUserIds: consumers,
+        rawValues: _splitType == SplitType.equally ? const {} : _rawValues(),
+      );
+      if (!res.isValid) {
+        return (result: res, paidByShares: paidByShares);
+      }
+      final nonPayerSum = res.splits.fold<double>(0, (s, e) => s + e.amount);
+      final payerShare = widget.amount - nonPayerSum;
+      final fullSplits = <SplitEntry>[
+        if (payerShare.abs() > 0.005)
+          SplitEntry(userId: solePayer, amount: payerShare),
+        ...res.splits,
+      ];
+      return (
+        result: SplitResult(
+          splits: fullSplits,
+          remaining: 0,
+          errorMessage: null,
+        ),
+        paidByShares: paidByShares,
+      );
+    }
+
+    // Payer is NOT a consumer → the consumer list is the full ledger;
+    // computeMulti gives us per-consumer entries that sum to amount.
+    final res = SplitCalculator.computeMulti(
       amount: widget.amount,
       type: _splitType,
-      payerId: widget.payerId,
-      includedUserIds: _includedConsumerIds(),
+      participantIds: consumers,
       rawValues: _splitType == SplitType.equally ? const {} : _rawValues(),
     );
-    final paidByShares = [
-      SplitEntry(userId: widget.payerId, amount: widget.amount),
-    ];
-    if (!res.isValid) {
-      return (result: res, paidByShares: paidByShares);
-    }
-    final nonPayerSum = res.splits.fold<double>(0, (s, e) => s + e.amount);
-    final payerShare = widget.amount - nonPayerSum;
-    final fullSplits = <SplitEntry>[
-      if (payerShare.abs() > 0.005)
-        SplitEntry(userId: widget.payerId, amount: payerShare),
-      ...res.splits,
-    ];
-    return (
-      result: SplitResult(
-        splits: fullSplits,
-        remaining: 0,
-        errorMessage: null,
-      ),
-      paidByShares: paidByShares,
-    );
+    return (result: res, paidByShares: paidByShares);
   }
 
   void _emit() {
@@ -245,36 +306,39 @@ class _SplitEditorState extends State<SplitEditor> {
     widget.onChanged(c.result, _splitType, c.paidByShares);
   }
 
-  /// Toggle [memberId] in/out of the payers set. When entering multi-payer
-  /// mode (transition from 1 to 2), pre-fill amount controllers by splitting
-  /// the total equally between the two payers — gives a sensible starting
-  /// point that the user can edit.
+  /// Toggle [memberId] in/out of the payers set. Anyone (including self) can
+  /// be added or removed. When entering multi-payer mode (1 → 2 payers),
+  /// pre-fill amount controllers by splitting the total equally between the
+  /// two payers as a sensible starting point.
   void _togglePayer(String memberId) {
-    if (memberId == widget.payerId) return; // primary is locked-on
     setState(() {
       if (_payerIds.contains(memberId)) {
         _payerIds.remove(memberId);
         _paidCtrls.remove(memberId)?.dispose();
-        if (_payerIds.length == 1) {
-          // Back to single-payer — drop all paid-by controllers.
+        if (_payerIds.length <= 1) {
+          // Single-payer or zero-payer — drop all paid-by controllers.
           for (final c in _paidCtrls.values) {
             c.dispose();
           }
           _paidCtrls.clear();
         }
       } else {
+        // Adding. If this lifts us into multi-payer mode and we have no
+        // controllers yet, bootstrap them.
+        final wasSingle = _payerIds.length == 1;
+        final existingPayer = wasSingle ? _payerIds.first : null;
         _payerIds.add(memberId);
-        // Bootstrap controllers when transitioning from single -> multi.
-        if (_paidCtrls.isEmpty) {
+        if (wasSingle && existingPayer != null) {
           final half = widget.amount / 2;
-          _paidCtrls[widget.payerId] = TextEditingController(
+          _paidCtrls[existingPayer] = TextEditingController(
             text: half.toStringAsFixed(2),
           )..addListener(_emit);
           _paidCtrls[memberId] = TextEditingController(
             text: half.toStringAsFixed(2),
           )..addListener(_emit);
-        } else {
-          _paidCtrls[memberId] = TextEditingController()..addListener(_emit);
+        } else if (_payerIds.length > 1) {
+          _paidCtrls.putIfAbsent(memberId,
+              () => TextEditingController()..addListener(_emit));
         }
       }
     });
@@ -336,35 +400,37 @@ class _SplitEditorState extends State<SplitEditor> {
                 final initials = user?.initials ??
                     memberId.substring(0, 2).toUpperCase();
 
-                final selected = isPayer ||
-                    _selectedMemberIds.isEmpty ||
-                    _selectedMemberIds.contains(memberId);
+                final selected = isPayer
+                    ? _includesSelfAsConsumer
+                    : (_selectedMemberIds.isEmpty ||
+                        _selectedMemberIds.contains(memberId));
                 final showAmount = _splitType == SplitType.equally;
 
                 return Column(
                   children: [
                     GestureDetector(
-                      onTap: isPayer
-                          ? null
-                          : () {
-                              setState(() {
-                                if (_selectedMemberIds.isEmpty) {
-                                  _selectedMemberIds = widget
-                                      .allNonPayerMemberIds
-                                      .toSet()
-                                    ..remove(memberId);
-                                } else if (_selectedMemberIds.contains(memberId)) {
-                                  _selectedMemberIds.remove(memberId);
-                                } else {
-                                  _selectedMemberIds.add(memberId);
-                                }
-                                if (_selectedMemberIds.length ==
-                                    widget.allNonPayerMemberIds.length) {
-                                  _selectedMemberIds = {};
-                                }
-                              });
-                              _emit();
-                            },
+                      onTap: () {
+                        setState(() {
+                          if (isPayer) {
+                            _includesSelfAsConsumer = !_includesSelfAsConsumer;
+                          } else if (_selectedMemberIds.isEmpty) {
+                            _selectedMemberIds = widget
+                                .allNonPayerMemberIds
+                                .toSet()
+                              ..remove(memberId);
+                          } else if (_selectedMemberIds.contains(memberId)) {
+                            _selectedMemberIds.remove(memberId);
+                          } else {
+                            _selectedMemberIds.add(memberId);
+                          }
+                          if (!isPayer &&
+                              _selectedMemberIds.length ==
+                                  widget.allNonPayerMemberIds.length) {
+                            _selectedMemberIds = {};
+                          }
+                        });
+                        _emit();
+                      },
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -433,25 +499,23 @@ class _SplitEditorState extends State<SplitEditor> {
                                   ),
                                 ),
                               ),
-                            if (!isPayer) ...[
-                              const SizedBox(width: 12),
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 150),
-                                width: 20, height: 20,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: selected ? AppTheme.accent : AppTheme.border,
-                                    width: 2,
-                                  ),
-                                  color: selected ? AppTheme.accent : Colors.transparent,
+                            const SizedBox(width: 12),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              width: 20, height: 20,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selected ? AppTheme.accent : AppTheme.border,
+                                  width: 2,
                                 ),
-                                child: selected
-                                    ? const Icon(Icons.check,
-                                        size: 12, color: Color(0xFF111111))
-                                    : null,
+                                color: selected ? AppTheme.accent : Colors.transparent,
                               ),
-                            ],
+                              child: selected
+                                  ? const Icon(Icons.check,
+                                      size: 12, color: Color(0xFF111111))
+                                  : null,
+                            ),
                           ],
                         ),
                       ),
@@ -504,7 +568,7 @@ class _SplitEditorState extends State<SplitEditor> {
               return Column(
                 children: [
                   GestureDetector(
-                    onTap: isPrimary ? null : () => _togglePayer(memberId),
+                    onTap: () => _togglePayer(memberId),
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -560,38 +624,36 @@ class _SplitEditorState extends State<SplitEditor> {
                                 ),
                               ),
                             )
-                          else if (!_isMultiPayer && isPrimary)
+                          else if (!_isMultiPayer && _solePayerId == memberId)
                             Text(
                               '\$${widget.amount.toStringAsFixed(2)}',
                               style: AppTheme.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                          if (!isPrimary) ...[
-                            const SizedBox(width: 12),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selected
-                                      ? AppTheme.accent
-                                      : AppTheme.border,
-                                  width: 2,
-                                ),
+                          const SizedBox(width: 12),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
                                 color: selected
                                     ? AppTheme.accent
-                                    : Colors.transparent,
+                                    : AppTheme.border,
+                                width: 2,
                               ),
-                              child: selected
-                                  ? const Icon(Icons.check,
-                                      size: 12,
-                                      color: Color(0xFF111111))
-                                  : null,
+                              color: selected
+                                  ? AppTheme.accent
+                                  : Colors.transparent,
                             ),
-                          ],
+                            child: selected
+                                ? const Icon(Icons.check,
+                                    size: 12,
+                                    color: Color(0xFF111111))
+                                : null,
+                          ),
                         ],
                       ),
                     ),

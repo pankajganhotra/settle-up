@@ -277,6 +277,7 @@ class AppProvider extends ChangeNotifier {
         groupId: group.id,
         groupName: group.name,
         currency: currency,
+        createdBy: _currentUser!.id,
         paidByShares: paidByShares,
         splits: splits,
         splitType: splitType,
