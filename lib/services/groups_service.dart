@@ -59,7 +59,11 @@ class GroupsService {
     });
   }
 
-  /// Owner-only per Q4-2 / firestore.rules. Caller must enforce client-side.
+  /// Removes [userId] from [groupId]. Per `firestore.rules`, allowed when:
+  ///   - the caller is the group's `createdBy` (owner can remove anyone), OR
+  ///   - the caller is removing themselves (self-leave; owner can't leave —
+  ///     they must transfer or delete the group instead).
+  /// Caller-side flows must enforce balance settlement before invoking.
   Future<void> removeMemberFromGroup(String groupId, String userId) async {
     await _groups.doc(groupId).update({
       'memberIds': FieldValue.arrayRemove([userId]),

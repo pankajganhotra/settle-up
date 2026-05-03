@@ -263,6 +263,13 @@ that opens `AddExpenseScreen(prefilledGroup: group)`. Remove or
 demote the inline `+ Add` to avoid duplication. Shell FAB remains for
 "any expense" flows.
 
+**Status (2026-05-03).** Done. Extended FAB ("Add expense", accent)
+added on `GroupDetailScreen`; the inline `+ Add` action was dropped
+from the Expenses section header so the FAB is the single entry point.
+The shell FAB is hidden underneath since pushed routes cover the shell.
+The actual constructor param is `preselectedGroup` (not
+`prefilledGroup` as the plan named it).
+
 ### 4.3 Group member CRUD
 **Current state.** `addMemberToGroup` exists in `firestore_service`. No
 UI for member management inside group detail.
@@ -277,6 +284,22 @@ Update Firestore rules to permit member removal only by group `createdBy`
 (or by self for "leave"). Add `removeMemberFromGroup(groupId, uid)` to
 service. When removing a member with non-zero balance, block with a
 toast: "Settle their balance first."
+
+**Status (2026-05-03).** Done. New `_showMembersSheet` on
+`GroupDetailScreen` (entered via the Members section header's "Manage"
+action AND from the kebab menu's "Manage members" tile, which replaces
+the duplicate "Add member" entry). Owner sees "Remove" on every other
+member; non-owners see "Leave" on their own row; owners can't leave (no
+action shown for self — they delete/transfer instead). Removal is
+gated client-side by `provider.balances[uid].abs() > 0.01` with the
+"Settle their balance first." snackbar. Confirmation dialog before
+both Remove and Leave. After self-leave the screen pops back to the
+shell automatically. `removeMemberFromGroup` already existed on
+`GroupsService`; doc comment updated to describe the new owner-OR-self
+authorization. `firestore.rules` extended with a third clause on
+`groups.update` that admits a self-leave (only diff: caller no longer
+in `memberIds`; owner / archived / other members untouched). Deploy
+with `firebase deploy --only firestore:rules`.
 
 ---
 

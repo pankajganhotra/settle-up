@@ -28,6 +28,18 @@ class GroupDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.bg,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AddExpenseScreen(preselectedGroup: group),
+          ),
+        ),
+        backgroundColor: AppTheme.accent,
+        foregroundColor: const Color(0xFF111111),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Add expense'),
+      ),
       body: SafeArea(
         child: Builder(
           builder: (context) {
@@ -120,8 +132,8 @@ class GroupDetailScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
                     child: SectionHeader(
                       title: 'Members',
-                      action: 'Add',
-                      onAction: () => _addMember(context, group),
+                      action: 'Manage',
+                      onAction: () => _showMembersSheet(context, group),
                     ),
                   ),
                 ),
@@ -168,19 +180,11 @@ class GroupDetailScreen extends StatelessWidget {
                 ),
 
                 // ── Expenses ──────────────────────────────
-                SliverToBoxAdapter(
+                const SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                    child: SectionHeader(
-                      title: 'Expenses',
-                      action: '+ Add',
-                      onAction: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => AddExpenseScreen(preselectedGroup: group),
-                        ),
-                      ),
-                    ),
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
+                    // FAB handles add; section header is title-only.
+                    child: SectionHeader(title: 'Expenses'),
                   ),
                 ),
 
@@ -288,11 +292,11 @@ class GroupDetailScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _OptionTile(
-              icon: Icons.person_add_outlined,
-              label: 'Add member',
+              icon: Icons.group_outlined,
+              label: 'Manage members',
               onTap: () {
                 Navigator.pop(sheetContext);
-                _addMember(context, group);
+                _showMembersSheet(context, group);
               },
             ),
             _OptionTile(
@@ -314,6 +318,125 @@ class GroupDetailScreen extends StatelessWidget {
     );
   }
 
+  /// Manage-members sheet: lists each member with a contextual action
+  /// (owner removes others; non-owners can leave; owner sees nothing for self).
+  /// Adding a new member reuses the existing picker (real-by-phone or ghost).
+  Future<void> _showMembersSheet(BuildContext context, Group g) async {
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Consumer<AppProvider>(
+          builder: (sheetContext, provider, _) {
+            // Re-resolve the live group on every rebuild so the sheet reflects
+            // adds/removes without reopening.
+            final live = provider.groups
+                .firstWhere((x) => x.id == g.id, orElse: () => g);
+            final me = provider.currentUser?.id;
+            final isOwner = me != null && me == live.createdBy;
+
+            return BottomSheetScaffold(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Members of ${live.name}',
+                      style: AppTheme.headingMedium),
+                  const SizedBox(height: 16),
+                  ...live.memberIds.map((uid) {
+                    final user = provider.userById(uid);
+                    final initials = user?.initials ??
+                        uid.substring(0, 2).toUpperCase();
+                    final isSelf = uid == me;
+                    final isOwnerRow = uid == live.createdBy;
+
+                    String? actionLabel;
+                    if (isSelf && !isOwner) {
+                      actionLabel = 'Leave';
+                    } else if (isOwner && !isSelf) {
+                      actionLabel = 'Remove';
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              UserAvatar(
+                                  initials: initials,
+                                  photoUrl: user?.photoUrl,
+                                  size: 36),
+                              if (user?.isGhost == true)
+                                const Positioned(
+                                  bottom: -3,
+                                  right: -3,
+                                  child: GhostBadge(fontSize: 8),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isSelf
+                                      ? 'You'
+                                      : (user?.name ?? uid),
+                                  style: AppTheme.bodyLarge
+                                      .copyWith(fontSize: 14),
+                                ),
+                                if (isOwnerRow)
+                                  Text('Owner', style: AppTheme.labelSmall),
+                              ],
+                            ),
+                          ),
+                          if (actionLabel != null)
+                            TextButton(
+                              onPressed: () => _removeMember(
+                                  sheetContext, live, uid,
+                                  isSelf: isSelf),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppTheme.negative,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10),
+                                minimumSize: const Size(0, 32),
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(actionLabel),
+                            ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 16),
+                  TextButton.icon(
+                    onPressed: () => _addMember(sheetContext, live),
+                    icon: const Icon(Icons.person_add_outlined,
+                        size: 18, color: AppTheme.accent),
+                    label: Text('Add member',
+                        style: AppTheme.bodyMedium
+                            .copyWith(color: AppTheme.accent)),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerLeft,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _addMember(BuildContext context, Group group) async {
     final picked = await showMemberPicker(
       context,
@@ -330,6 +453,70 @@ class GroupDetailScreen extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to add: $e')),
+      );
+    }
+  }
+
+  /// Confirm + remove. When [isSelf] the action is framed as "Leave"; when
+  /// removing someone else, blocks if the user has a non-zero net balance with
+  /// them (per provider.balances) so accidental removals can't strand debt.
+  Future<void> _removeMember(
+    BuildContext context,
+    Group group,
+    String uid, {
+    required bool isSelf,
+  }) async {
+    final provider = context.read<AppProvider>();
+
+    if (!isSelf) {
+      final bal = provider.balances[uid] ?? 0;
+      if (bal.abs() > 0.01) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Settle their balance first.')),
+        );
+        return;
+      }
+    }
+
+    final name = isSelf
+        ? 'yourself'
+        : (provider.userById(uid)?.name ?? 'this member');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(isSelf ? 'Leave group?' : 'Remove member?'),
+        content: Text(isSelf
+            ? 'You will no longer see this group or its expenses.'
+            : 'Remove $name from ${group.name}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.negative),
+            child: Text(isSelf ? 'Leave' : 'Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (!context.mounted) return;
+
+    try {
+      await provider.firestoreService.groups
+          .removeMemberFromGroup(group.id, uid);
+      await provider.refreshBalances();
+      if (isSelf && context.mounted) {
+        // Self left — close the sheet AND pop back out of the group screen.
+        Navigator.pop(context); // sheet
+        Navigator.pop(context); // group detail
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to remove: $e')),
       );
     }
   }
