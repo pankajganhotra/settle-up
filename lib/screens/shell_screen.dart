@@ -15,9 +15,9 @@ class ShellScreen extends StatefulWidget {
   /// without a Navigator push that would cover the shell chrome.
   static final ValueNotifier<int> tabIndex = ValueNotifier<int>(0);
 
-  static const int homeTab = 0;
-  static const int groupsTab = 1;
-  static const int friendsTab = 2;
+  static const int homeTab     = 0;
+  static const int groupsTab   = 1;
+  static const int friendsTab  = 2;
   static const int activityTab = 3;
 
   @override
@@ -25,16 +25,47 @@ class ShellScreen extends StatefulWidget {
 }
 
 class _ShellScreenState extends State<ShellScreen> {
-  static const _screens = [
-    HomeScreen(),
-    GroupsScreen(),
-    FriendsScreen(),
-    ActivityScreen(),
-  ];
+  late final PageController _pageController;
 
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: ShellScreen.tabIndex.value);
+    ShellScreen.tabIndex.addListener(_syncPageFromTabIndex);
+  }
+
+  @override
+  void dispose() {
+    ShellScreen.tabIndex.removeListener(_syncPageFromTabIndex);
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  // tabIndex changed externally (e.g. "See all" link) → animate page
+  void _syncPageFromTabIndex() {
+    final target = ShellScreen.tabIndex.value;
+    if (_pageController.hasClients &&
+        _pageController.page?.round() != target) {
+      _pageController.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  // Bottom nav tap
   void _onTap(int i) {
     HapticFeedback.lightImpact();
     ShellScreen.tabIndex.value = i;
+  }
+
+  // Swipe completed → sync tabIndex
+  void _onPageChanged(int i) {
+    if (ShellScreen.tabIndex.value != i) {
+      HapticFeedback.selectionClick();
+      ShellScreen.tabIndex.value = i;
+    }
   }
 
   @override
@@ -43,9 +74,21 @@ class _ShellScreenState extends State<ShellScreen> {
       valueListenable: ShellScreen.tabIndex,
       builder: (context, index, _) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Settle Up')),
           backgroundColor: AppTheme.bg,
-          body: IndexedStack(index: index, children: _screens),
+          body: PageView(
+            controller: _pageController,
+            onPageChanged: _onPageChanged,
+            // Physics with a light spring feel
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            children: const [
+              HomeScreen(),
+              GroupsScreen(),
+              FriendsScreen(),
+              ActivityScreen(),
+            ],
+          ),
           floatingActionButton:
               _AddButton(onTap: () => _showAddExpense(context)),
           floatingActionButtonLocation:
@@ -63,7 +106,8 @@ class _ShellScreenState extends State<ShellScreen> {
         pageBuilder: (_, __, ___) => const AddExpenseScreen(),
         transitionsBuilder: (_, anim, __, child) => SlideTransition(
           position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-              .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+              .animate(
+                  CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
           child: child,
         ),
       ),
@@ -101,23 +145,26 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      color: AppTheme.bg,
-      surfaceTintColor: AppTheme.bg,
+      color: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       notchMargin: 8,
       shape: const CircularNotchedRectangle(),
       child: Container(
         height: 56,
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFF1A1A1A), width: 1)),
+        decoration: BoxDecoration(
+          color: AppTheme.bg,
+          boxShadow: AppTheme.navShadow,
+          border: const Border(
+            top: BorderSide(color: Color(0xFF1E1E1E), width: 1)),
         ),
         child: Row(
           children: [
-            _NavItem(icon: Icons.home_outlined,        activeIcon: Icons.home_rounded,             label: 'Home',     active: index == 0, onTap: () => onTap(0)),
-            _NavItem(icon: Icons.group_outlined,       activeIcon: Icons.group_rounded,            label: 'Groups',   active: index == 1, onTap: () => onTap(1)),
+            _NavItem(icon: Icons.home_outlined,         activeIcon: Icons.home_rounded,          label: 'Home',     active: index == 0, onTap: () => onTap(0)),
+            _NavItem(icon: Icons.group_outlined,        activeIcon: Icons.group_rounded,         label: 'Groups',   active: index == 1, onTap: () => onTap(1)),
             const Spacer(),
-            _NavItem(icon: Icons.people_outlined,      activeIcon: Icons.people_rounded,           label: 'Friends',  active: index == 2, onTap: () => onTap(2)),
-            _NavItem(icon: Icons.receipt_long_outlined,activeIcon: Icons.receipt_long_rounded,     label: 'Activity', active: index == 3, onTap: () => onTap(3)),
+            _NavItem(icon: Icons.people_outlined,       activeIcon: Icons.people_rounded,        label: 'Friends',  active: index == 2, onTap: () => onTap(2)),
+            _NavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded,  label: 'Activity', active: index == 3, onTap: () => onTap(3)),
           ],
         ),
       ),

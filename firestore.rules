@@ -7,8 +7,16 @@ service cloud.firestore {
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function memberOf(memberIds) { return signedIn() && request.auth.uid in memberIds; }
     function existingMember() { return memberOf(resource.data.memberIds); }
-    function newMember()      { return memberOf(request.resource.data.memberIds); }
- 
+    function groupDoc(gid) {
+      return get(/databases/$(database)/documents/groups/$(gid)).data;
+    }
+    function isGroupMember(gid, uid) {
+      return uid in groupDoc(gid).memberIds;
+    }
+    function isGroupOwner(gid, uid) {
+      return groupDoc(gid).createdBy == uid;
+    }
+
     // ── Users (real, signed-in only) ────────────────────────
     match /users/{userId} {
       allow read:   if signedIn();
@@ -60,21 +68,34 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isMe(resource.data.createdBy);
+      // Any member may delete when all balances are settled (enforced client-side).
+      allow delete: if existingMember();
     }
 
     // ── Expenses ────────────────────────────────────────────
     match /expenses/{expenseId} {
       allow read:   if signedIn() && request.auth.uid in resource.data.participantIds;
-      // Creator authorizes creation — lets a user log an expense on
-      // someone else's behalf even when not a payer or consumer.
+
+      // Creator authorizes creation AND must be a member of the target group.
+      // The membership check prevents non-members from forging expenses
+      // against a group they don't belong to.
       allow create: if signedIn()
-                    && request.auth.uid == request.resource.data.createdBy;
-      // Creator or any payer can edit.
+                    && request.auth.uid == request.resource.data.createdBy
+                    && isGroupMember(request.resource.data.groupId, request.auth.uid);
+
+      // Creator or any payer can edit, and must remain a group member.
       allow update: if signedIn()
+                    && isGroupMember(resource.data.groupId, request.auth.uid)
                     && (request.auth.uid == resource.data.createdBy
                         || request.auth.uid in resource.data.paidByIds);
-      allow delete: if false;   // hard delete via Cloud Function only
+
+      // Delete allowed for the expense creator OR the group's owner (the
+      // latter enables cascading delete when an owner deletes the group).
+      // A Cloud Function may bypass these rules for hard-delete after the
+      // 30-day undo window.
+      allow delete: if signedIn()
+                    && (request.auth.uid == resource.data.createdBy
+                        || isGroupOwner(resource.data.groupId, request.auth.uid));
     }
 
     // ── Comments (M5) ───────────────────────────────────────
@@ -86,11 +107,32 @@ service cloud.firestore {
       allow update, delete: if isMe(resource.data.authorUid);
     }
 
-    // ── Settlements (immutable) ─────────────────────────────
+    // ── Settlements ─────────────────────────────────────────
     match /settlements/{id} {
       allow read:   if signedIn() && request.auth.uid in resource.data.participantIds;
-      allow create: if isMe(request.resource.data.fromUserId);
-      allow update, delete: if false;
+
+      // Caller must be in participantIds (recordSettlement always adds the
+      // actor's uid alongside from/to). If a groupId is set, caller must
+      // also be a member of that group — prevents arbitrary cross-group writes.
+      allow create: if signedIn()
+                    && request.auth.uid in request.resource.data.participantIds
+                    && (
+                      !('groupId' in request.resource.data)
+                      || request.resource.data.groupId == null
+                      || isGroupMember(request.resource.data.groupId, request.auth.uid)
+                    );
+
+      allow update: if false;
+
+      // A participant OR the original recorder may void the settlement.
+      // Backward-compatible: older docs without createdBy fall back to
+      // the participant check only.
+      allow delete: if signedIn()
+                    && (
+                      request.auth.uid in resource.data.participantIds
+                      || ('createdBy' in resource.data
+                          && resource.data.createdBy == request.auth.uid)
+                    );
     }
 
     // ── Recurring templates (M8) ────────────────────────────

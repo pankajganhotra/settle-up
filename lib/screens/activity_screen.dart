@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/expense_slidable.dart';
+import '../../utils/currencies.dart';
 import './expense/expense_detail_screen.dart';
 
 class ActivityScreen extends StatefulWidget {
@@ -17,9 +18,35 @@ class ActivityScreen extends StatefulWidget {
 class _ActivityScreenState extends State<ActivityScreen> {
   int _tab = 0;
 
+  List<Object> _mergeAndSort(
+      List<Expense> expenses, List<Settlement> settlements) {
+    final items = <Object>[...expenses, ...settlements];
+    items.sort((a, b) {
+      final da = a is Expense ? a.createdAt : (a as Settlement).date;
+      final db = b is Expense ? b.createdAt : (b as Settlement).date;
+      return db.compareTo(da);
+    });
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
+
+    final List<Object> items;
+    final bool isEmpty;
+
+    switch (_tab) {
+      case 1:
+        items = provider.expenses.cast<Object>();
+        isEmpty = provider.expenses.isEmpty;
+      case 2:
+        items = provider.settlements.cast<Object>();
+        isEmpty = provider.settlements.isEmpty;
+      default:
+        items = _mergeAndSort(provider.expenses, provider.settlements);
+        isEmpty = provider.expenses.isEmpty && provider.settlements.isEmpty;
+    }
 
     return Scaffold(
       backgroundColor: AppTheme.bg,
@@ -46,12 +73,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
             ),
 
             // List
-            if (provider.expenses.isEmpty)
-              const SliverFillRemaining(
+            if (isEmpty)
+              SliverFillRemaining(
                 child: EmptyState(
-                  emoji: '📋',
-                  title: 'No activity yet',
-                  subtitle: 'Add expenses to see them here',
+                  emoji: _tab == 2 ? '💸' : '📋',
+                  title: _tab == 2 ? 'No payments yet' : 'No activity yet',
+                  subtitle: _tab == 2
+                      ? 'Settle a balance to see payments here'
+                      : 'Add expenses to see them here',
                 ),
               )
             else
@@ -60,38 +89,32 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, i) {
-                      if (_tab == 2) {
-                        // Payments tab — show settlements
-                        final settlements = provider.settlements;
-                        if (i >= settlements.length) return null;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _SettlementCard(
-                            settlement: settlements[i],
-                            currentUserId: provider.currentUser!.id,
-                          ),
-                        );
-                      }
-                      // Expenses tab
-                      if (i >= provider.expenses.length) return null;
-                      final e = provider.expenses[i];
+                      if (i >= items.length) return null;
+                      final item = items[i];
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: _ActivityCard(
-                          expense: e,
-                          userId: provider.currentUser!.id,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ExpenseDetailScreen(expense: e),
-                            ),
-                          ),
-                        ),
+                        child: item is Settlement
+                            ? _SettlementCard(
+                                settlement: item,
+                                currentUserId: provider.currentUser!.id,
+                              )
+                            : ExpenseSlidable(
+                                expense: item as Expense,
+                                child: _ActivityCard(
+                                  expense: item,
+                                  userId: provider.currentUser!.id,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ExpenseDetailScreen(expense: item),
+                                    ),
+                                  ),
+                                ),
+                              ),
                       );
                     },
-                    childCount: _tab == 2
-                        ? provider.settlements.length
-                        : provider.expenses.length,
+                    childCount: items.length,
                   ),
                 ),
               ),
@@ -125,45 +148,50 @@ class _ActivityCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            DateTimeLead(expense.createdAt),
+            const SizedBox(width: 10),
             ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(expense.title,
-                      style: AppTheme.bodyLarge.copyWith(
-                        fontSize: 14, fontWeight: FontWeight.w500,
-                      )),
-                  const SizedBox(height: 5),
+                  Text(
+                    expense.title,
+                    style: AppTheme.bodyLarge.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       if (expense.groupName != null) ...[
                         GroupTag(label: expense.groupName!),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                       ],
-                      Text(
-                        'Paid by $paidBy',
-                        style: AppTheme.labelSmall,
-                      ),
-                      const Spacer(),
-                      Text(
-                        DateFormat('MMM d').format(expense.date),
-                        style: AppTheme.labelSmall,
+                      Flexible(
+                        child: Text(
+                          'Paid by $paidBy',
+                          style: AppTheme.labelSmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             AmountText(amount: share, fontSize: 15),
           ],
         ),
@@ -190,26 +218,32 @@ class _SettlementCard extends StatelessWidget {
         : (settlement.fromUserName ?? 'someone');
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          DateTimeLead(settlement.date),
+          const SizedBox(width: 10),
           Container(
-            width: 38, height: 38,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              isSender ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+              isSender
+                  ? Icons.arrow_upward_rounded
+                  : Icons.arrow_downward_rounded,
               color: isSender ? AppTheme.negative : AppTheme.positive,
               size: 18,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,19 +251,22 @@ class _SettlementCard extends StatelessWidget {
                 Text(
                   isSender ? 'You paid $otherName' : '$otherName paid you',
                   style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 14, fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${settlement.method.label} · ${DateFormat('MMM d').format(settlement.date)}',
+                  'Marked as paid',
                   style: AppTheme.labelSmall,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 10),
           Text(
-            '\$${settlement.amount.toStringAsFixed(2)}',
+            formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,
               fontSize: 15,

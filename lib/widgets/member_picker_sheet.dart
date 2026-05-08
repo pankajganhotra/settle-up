@@ -126,6 +126,11 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AppProvider>();
+    final existingFriends = provider.friends
+        .where((fb) => !widget.excludeUids.contains(fb.user.id))
+        .toList();
+
     return BottomSheetScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +138,60 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
         children: [
           Text(widget.title, style: AppTheme.headingMedium),
           const SizedBox(height: 18),
-          Text('PHONE NUMBER', style: AppTheme.sectionTitle),
+
+          // ── Existing friends / ghosts ──────────────────────────────────
+          if (existingFriends.isNotEmpty) ...[
+            Text('CONTACTS', style: AppTheme.sectionTitle),
+            const SizedBox(height: 6),
+            ...existingFriends.map((fb) {
+              final u = fb.user;
+              final isGhost = u.isGhost;
+              return InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.pop<Participant>(context, u),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          UserAvatar(
+                              initials: u.initials,
+                              photoUrl: u.photoUrl,
+                              size: 36),
+                          if (isGhost)
+                            const Positioned(
+                              top: -4,
+                              right: -4,
+                              child: GhostBadge(fontSize: 8),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(u.name,
+                            style: AppTheme.bodyLarge.copyWith(fontSize: 14)),
+                      ),
+                      if (isGhost)
+                        Text('placeholder',
+                            style: AppTheme.labelSmall
+                                .copyWith(color: AppTheme.textMuted))
+                      else
+                        Text('friend',
+                            style: AppTheme.labelSmall
+                                .copyWith(color: AppTheme.positive)),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 14),
+            const Divider(height: 1),
+            const SizedBox(height: 14),
+          ],
+
+          Text('ADD BY PHONE', style: AppTheme.sectionTitle),
           const SizedBox(height: 8),
           Row(
             children: [

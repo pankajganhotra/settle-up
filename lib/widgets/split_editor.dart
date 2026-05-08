@@ -436,30 +436,31 @@ class _SplitEditorState extends State<SplitEditor> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Row(
                           children: [
-                            UserAvatar(
-                                initials: initials,
-                                photoUrl: user?.photoUrl,
-                                size: 36),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                UserAvatar(
+                                    initials: initials,
+                                    photoUrl: user?.photoUrl,
+                                    size: 36),
+                                if (user?.isGhost == true)
+                                  const Positioned(
+                                    top: -4,
+                                    right: -4,
+                                    child: GhostBadge(fontSize: 8),
+                                  ),
+                              ],
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(name,
-                                        style: AppTheme.bodyLarge.copyWith(
-                                          fontSize: 14,
-                                          color: selected
-                                              ? AppTheme.textPrimary
-                                              : AppTheme.textMuted,
-                                        ),
-                                        overflow: TextOverflow.ellipsis),
+                              child: Text(name,
+                                  style: AppTheme.bodyLarge.copyWith(
+                                    fontSize: 14,
+                                    color: selected
+                                        ? AppTheme.textPrimary
+                                        : AppTheme.textMuted,
                                   ),
-                                  if (user?.isGhost == true) ...[
-                                    const SizedBox(width: 8),
-                                    const GhostBadge(),
-                                  ],
-                                ],
-                              ),
+                                  overflow: TextOverflow.ellipsis),
                             ),
                             if (showAmount)
                               Text(
@@ -574,30 +575,31 @@ class _SplitEditorState extends State<SplitEditor> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         children: [
-                          UserAvatar(
-                              initials: initials,
-                              photoUrl: user?.photoUrl,
-                              size: 36),
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              UserAvatar(
+                                  initials: initials,
+                                  photoUrl: user?.photoUrl,
+                                  size: 36),
+                              if (user?.isGhost == true)
+                                const Positioned(
+                                  top: -4,
+                                  right: -4,
+                                  child: GhostBadge(fontSize: 8),
+                                ),
+                            ],
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Row(
-                              children: [
-                                Flexible(
-                                  child: Text(name,
-                                      style: AppTheme.bodyLarge.copyWith(
-                                        fontSize: 14,
-                                        color: selected
-                                            ? AppTheme.textPrimary
-                                            : AppTheme.textMuted,
-                                      ),
-                                      overflow: TextOverflow.ellipsis),
+                            child: Text(name,
+                                style: AppTheme.bodyLarge.copyWith(
+                                  fontSize: 14,
+                                  color: selected
+                                      ? AppTheme.textPrimary
+                                      : AppTheme.textMuted,
                                 ),
-                                if (user?.isGhost == true) ...[
-                                  const SizedBox(width: 8),
-                                  const GhostBadge(),
-                                ],
-                              ],
-                            ),
+                                overflow: TextOverflow.ellipsis),
                           ),
                           if (_isMultiPayer && selected)
                             SizedBox(

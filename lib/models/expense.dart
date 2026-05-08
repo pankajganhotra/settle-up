@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'enums.dart';
 import 'split_entry.dart';
 
-/// Splitwise-style expense ledger. Two parallel lists, both summing to
+/// Expense ledger. Two parallel lists, both summing to
 /// [amount]: [paidByShares] (who paid how much) and [splits] (who consumed
 /// how much). Single-payer expenses have `paidByShares.length == 1`;
 /// multi-payer expenses have length > 1.
@@ -11,7 +11,7 @@ class Expense {
   final String title;
   final String emoji;
   final double amount;
-  final String groupId;
+  final String? groupId;
   final String? groupName;
 
   /// ISO 4217 currency code, e.g. 'USD'. Defaults to the app's default
@@ -40,9 +40,9 @@ class Expense {
     required this.title,
     required this.emoji,
     required this.amount,
-    required this.groupId,
+    this.groupId,
     this.groupName,
-    this.currency = 'USD',
+    this.currency = 'INR',
     required this.createdBy,
     required this.paidByShares,
     required this.splits,
@@ -62,8 +62,9 @@ class Expense {
   List<String> get paidByIds =>
       paidByShares.map((s) => s.userId).toSet().toList();
 
-  double paidAmountFor(String userId) =>
-      paidByShares.where((p) => p.userId == userId).fold(0.0, (s, p) => s + p.amount);
+  double paidAmountFor(String userId) => paidByShares
+      .where((p) => p.userId == userId)
+      .fold(0.0, (s, p) => s + p.amount);
 
   double owedAmountFor(String userId) =>
       splits.where((c) => c.userId == userId).fold(0.0, (s, c) => s + c.amount);
@@ -86,9 +87,8 @@ class Expense {
       return resolveName(p.userId) ?? 'someone';
     }
     final names = paidByShares
-        .map((p) => p.userId == currentUserId
-            ? 'You'
-            : (resolveName(p.userId) ?? '…'))
+        .map((p) =>
+            p.userId == currentUserId ? 'You' : (resolveName(p.userId) ?? '…'))
         .toList();
     if (names.length == 2) return '${names[0]} & ${names[1]}';
     return '${names.first} & ${names.length - 1} others';
@@ -96,25 +96,31 @@ class Expense {
 
   factory Expense.fromMap(String id, Map<String, dynamic> m) => Expense(
         id: id,
-        title: m['title'] as String,
-        emoji: m['emoji'] as String? ?? '💰',
-        amount: (m['amount'] as num).toDouble(),
-        groupId: m['groupId'] as String,
+        title: (m['title'] as String?) ?? '',
+        emoji: (m['emoji'] as String?) ?? '💰',
+        amount: (m['amount'] as num?)?.toDouble() ?? 0,
+        groupId: (m['groupId'] as String?) ?? '',
         groupName: m['groupName'] as String?,
-        currency: (m['currency'] as String?) ?? 'USD',
+        currency: (m['currency'] as String?) ?? 'INR',
         createdBy: (m['createdBy'] as String?) ?? '',
-        paidByShares: (m['paidByShares'] as List)
-            .map((e) => SplitEntry.fromMap(e as Map<String, dynamic>))
-            .toList(),
-        splits: (m['splits'] as List)
-            .map((e) => SplitEntry.fromMap(e as Map<String, dynamic>))
-            .toList(),
+        paidByShares: (m['paidByShares'] as List?)
+                ?.map((e) => SplitEntry.fromMap(
+                      Map<String, dynamic>.from(e as Map),
+                    ))
+                .toList() ??
+            [],
+        splits: (m['splits'] as List?)
+                ?.map((e) => SplitEntry.fromMap(
+                      Map<String, dynamic>.from(e as Map),
+                    ))
+                .toList() ??
+            [],
         splitType: SplitType.values.firstWhere(
           (t) => t.name == (m['splitType'] as String? ?? 'equally'),
           orElse: () => SplitType.equally,
         ),
-        date: (m['date'] as Timestamp).toDate(),
-        createdAt: (m['createdAt'] as Timestamp).toDate(),
+        date: (m['date'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
         updatedAt: (m['updatedAt'] as Timestamp?)?.toDate(),
         deletedAt: (m['deletedAt'] as Timestamp?)?.toDate(),
       );

@@ -120,7 +120,7 @@ class FirestoreService {
     required String toUserId,
     required String toUserName,
     required double amount,
-    required PaymentMethod method,
+    required String recordedBy,
     String? groupId,
   }) =>
       settlements.recordSettlement(
@@ -129,7 +129,7 @@ class FirestoreService {
         toUserId: toUserId,
         toUserName: toUserName,
         amount: amount,
-        method: method,
+        recordedBy: recordedBy,
         groupId: groupId,
       );
 }

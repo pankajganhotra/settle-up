@@ -22,7 +22,7 @@ class Group {
     required this.createdAt,
     this.totalAmount = 0,
     this.settledAmount = 0,
-    this.defaultCurrency = 'USD',
+    this.defaultCurrency = 'INR',
     this.archived = false,
     this.inviteCode,
   });
@@ -40,7 +40,7 @@ class Group {
         createdAt: (m['createdAt'] as Timestamp).toDate(),
         totalAmount: (m['totalAmount'] as num?)?.toDouble() ?? 0,
         settledAmount: (m['settledAmount'] as num?)?.toDouble() ?? 0,
-        defaultCurrency: (m['defaultCurrency'] as String?) ?? 'USD',
+        defaultCurrency: (m['defaultCurrency'] as String?) ?? 'INR',
         archived: (m['archived'] as bool?) ?? false,
         inviteCode: m['inviteCode'] as String?,
       );

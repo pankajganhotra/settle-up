@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
+import '../utils/money.dart';
 
 class ExpensesService {
   final FirebaseFirestore _db;
@@ -40,23 +41,30 @@ class ExpensesService {
   }) async {
     final id = _uuid.v4();
     final now = DateTime.now();
+    final roundedAmount = roundMoney(amount);
+    final roundedPaid = paidByShares
+        .map((s) => SplitEntry(userId: s.userId, amount: roundMoney(s.amount)))
+        .toList();
+    final roundedSplits = splits
+        .map((s) => SplitEntry(userId: s.userId, amount: roundMoney(s.amount)))
+        .toList();
     final participantIds = {
       createdBy,
-      ...paidByShares.map((s) => s.userId),
-      ...splits.map((s) => s.userId),
+      ...roundedPaid.map((s) => s.userId),
+      ...roundedSplits.map((s) => s.userId),
     }.toList();
 
     final expense = Expense(
       id: id,
       title: title,
       emoji: emoji,
-      amount: amount,
+      amount: roundedAmount,
       groupId: groupId,
       groupName: groupName,
       currency: currency,
       createdBy: createdBy,
-      paidByShares: paidByShares,
-      splits: splits,
+      paidByShares: roundedPaid,
+      splits: roundedSplits,
       splitType: splitType,
       date: date ?? now,
       createdAt: now,
@@ -68,7 +76,7 @@ class ExpensesService {
     batch.set(_expenses.doc(id), expenseMap);
 
     batch.update(_groups.doc(groupId), {
-      'totalAmount': FieldValue.increment(amount),
+      'totalAmount': FieldValue.increment(roundedAmount),
     });
 
     await batch.commit();
@@ -90,20 +98,27 @@ class ExpensesService {
     DateTime? date,
   }) async {
     final now = DateTime.now();
+    final roundedAmount = roundMoney(amount);
+    final roundedPaid = paidByShares
+        .map((s) => SplitEntry(userId: s.userId, amount: roundMoney(s.amount)))
+        .toList();
+    final roundedSplits = splits
+        .map((s) => SplitEntry(userId: s.userId, amount: roundMoney(s.amount)))
+        .toList();
     final participantIds = {
       original.createdBy,
-      ...paidByShares.map((s) => s.userId),
-      ...splits.map((s) => s.userId),
+      ...roundedPaid.map((s) => s.userId),
+      ...roundedSplits.map((s) => s.userId),
     }.toList();
-    final delta = amount - original.amount;
+    final delta = roundMoney(roundedAmount - original.amount);
 
     final updated = original.copyWith(
       title: title,
       emoji: emoji,
-      amount: amount,
+      amount: roundedAmount,
       currency: currency,
-      paidByShares: paidByShares,
-      splits: splits,
+      paidByShares: roundedPaid,
+      splits: roundedSplits,
       splitType: splitType,
       date: date ?? original.date,
       updatedAt: now,

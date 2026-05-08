@@ -1,23 +1,321 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Privacy Policy - SettleUp</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SettleUp Privacy Policy — how we collect, use, and protect your personal information.">
+  <title>Privacy Policy · SettleUp</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:      #0d0d0d;
+      --surface: #131313;
+      --border:  #1e1e1e;
+      --accent:  #C8F08F;
+      --text-1:  #f0f0f0;
+      --text-2:  #888;
+      --text-3:  #444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Nav ─────────────────────────────────────────── */
+    nav {
+      background: rgba(13,13,13,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .nav-inner {
+      max-width: 900px; margin: 0 auto;
+      padding: 0 32px; height: 56px;
+      display: flex; align-items: center; gap: 24px;
+    }
+    .logo {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+      color: var(--text-1); text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+    .nav-back {
+      font-size: 13px; color: var(--text-2);
+      margin-left: auto; transition: color 0.15s;
+    }
+    .nav-back:hover { color: var(--text-1); text-decoration: none; }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .page {
+      max-width: 900px; margin: 0 auto;
+      display: grid; grid-template-columns: 220px 1fr;
+      gap: 64px; padding: 56px 32px 120px;
+    }
+
+    /* ── Sidebar TOC ─────────────────────────────────── */
+    .toc { position: sticky; top: 80px; align-self: start; }
+    .toc-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 14px;
+    }
+    .toc a {
+      display: block; font-size: 13px; color: var(--text-2);
+      padding: 5px 0; border-left: 2px solid var(--border);
+      padding-left: 12px; margin-bottom: 2px;
+      transition: color 0.15s, border-color 0.15s; text-decoration: none;
+    }
+    .toc a:hover { color: var(--text-1); border-color: #444; }
+
+    /* ── Content ─────────────────────────────────────── */
+    .content {}
+
+    .content header { margin-bottom: 48px; }
+    .content header h1 {
+      font-size: 36px; font-weight: 700; letter-spacing: -1px;
+      color: var(--text-1); margin-bottom: 10px;
+    }
+    .content header .meta {
+      font-size: 13px; color: var(--text-3);
+    }
+    .content header .summary {
+      margin-top: 24px; padding: 20px 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; border-left: 3px solid var(--accent);
+      font-size: 14px; color: var(--text-2); line-height: 1.8;
+    }
+
+    .policy-section { margin-bottom: 52px; }
+    .policy-section h2 {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+      color: var(--text-1); margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .policy-section h3 {
+      font-size: 15px; font-weight: 600; color: var(--text-1); margin: 20px 0 8px;
+    }
+    .policy-section p {
+      font-size: 14px; color: var(--text-2); margin-bottom: 14px; line-height: 1.8;
+    }
+    .policy-section ul {
+      padding-left: 0; list-style: none; margin-bottom: 14px;
+    }
+    .policy-section ul li {
+      font-size: 14px; color: var(--text-2); line-height: 1.8;
+      padding: 6px 0 6px 20px; border-bottom: 1px solid #111;
+      position: relative;
+    }
+    .policy-section ul li::before {
+      content: '–'; position: absolute; left: 0; color: var(--text-3);
+    }
+    .policy-section ul li strong { color: var(--text-1); }
+    .policy-section ul li:last-child { border-bottom: none; }
+
+    .contact-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px 28px;
+    }
+    .contact-box p { margin: 0 0 8px; }
+    .contact-box p:last-child { margin: 0; }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px; text-align: center;
+      font-size: 12px; color: var(--text-3);
+    }
+    footer a { color: var(--text-3); margin: 0 8px; }
+    footer a:hover { color: var(--text-1); text-decoration: none; }
+
+    @media (max-width: 700px) {
+      .page { grid-template-columns: 1fr; }
+      .toc { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Privacy Policy for SettleUp</h1>
 
-  <p><strong>Effective Date:</strong> April 30, 2026</p>
+  <nav>
+    <div class="nav-inner">
+      <a class="logo" href="/"><span>S</span>ettleUp</a>
+      <a class="nav-back" href="/">← Back to home</a>
+    </div>
+  </nav>
 
-  <h2>Information We Collect</h2>
-  <p>Name, phone number, email (via Google Sign-In), and usage data.</p>
+  <div class="page">
 
-  <h2>How We Use Data</h2>
-  <p>To authenticate users and provide app functionality.</p>
+    <!-- ── TOC sidebar ───────────────────────────────── -->
+    <aside class="toc">
+      <div class="toc-label">Contents</div>
+      <a href="#scope">Scope &amp; overview</a>
+      <a href="#data-collected">Data we collect</a>
+      <a href="#how-we-use">How we use it</a>
+      <a href="#how-we-share">How we share it</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#security">Security</a>
+      <a href="#choices">Your choices</a>
+      <a href="#retention">Data retention</a>
+      <a href="#children">Children</a>
+      <a href="#changes">Changes</a>
+      <a href="#contact">Contact us</a>
+    </aside>
 
-  <h2>Third-Party Services</h2>
-  <p>We use Firebase and Google Sign-In.</p>
+    <!-- ── Main content ──────────────────────────────── -->
+    <main class="content">
 
-  <h2>Contact</h2>
-  <p>Email: pankajganhotra021@gmail.com</p>
+      <header>
+        <h1>Privacy Policy</h1>
+        <div class="meta">Effective date: April 30, 2026 &nbsp;·&nbsp; Last updated: May 8, 2026</div>
+        <div class="summary">
+          <strong style="color:var(--text-1)">The short version:</strong> SettleUp is a shared ledger for friends. You choose who you share your expenses with. We collect only what's necessary to run the app — name, email, phone, and your expense data. We never sell your information or share it for marketing. You can delete your account and all your data at any time.
+        </div>
+      </header>
+
+      <!-- 1 -->
+      <section class="policy-section" id="scope">
+        <h2>1. Scope</h2>
+        <p>This Privacy Policy describes how SettleUp ("we", "our", or "us") collects, uses, and shares information about you when you use our mobile applications and website (collectively, the "Service"). It applies to all SettleUp platforms that link to or reference this policy.</p>
+        <p>If you do not agree with any of the practices described here, please do not use the Service.</p>
+      </section>
+
+      <!-- 2 -->
+      <section class="policy-section" id="data-collected">
+        <h2>2. Data we collect</h2>
+        <h3>Registration information</h3>
+        <p>When you create an account we ask for your name, email address, phone number, and a password (or Google Sign-In credentials). We require an email address so we can contact you about your account and so you can sign in from any device. Your phone number adds an extra layer of security and lets friends find you by phone.</p>
+
+        <h3>User-generated content</h3>
+        <p>When you use the Service you provide information about shared expenses and payments, including:</p>
+        <ul>
+          <li>Group names, expense titles, amounts, dates, and categories</li>
+          <li>Payment confirmations and settlement records</li>
+          <li>Comments and notes on expenses</li>
+          <li>Split breakdowns (who owes who, and how much)</li>
+        </ul>
+        <p>This information is shared with the other members of your groups and friend connections within the app. You are solely responsible for which contacts you share this information with.</p>
+
+        <h3>Usage &amp; device information</h3>
+        <p>We collect information about how you interact with the Service, including device type, operating system, IP address, and app feature usage. We use this data to improve the Service, detect abuse, and maintain security.</p>
+
+        <h3>Information from third-party sign-in</h3>
+        <p>If you sign in with Google, we receive your name, email address, and profile photo from Google in accordance with your Google privacy settings.</p>
+      </section>
+
+      <!-- 3 -->
+      <section class="policy-section" id="how-we-use">
+        <h2>3. How we use your data</h2>
+        <ul>
+          <li><strong>Provide the Service</strong> — authenticate your account, display balances, and record expense and settlement data.</li>
+          <li><strong>Enable discovery</strong> — allow your Splitwise friends and group members to find you by email or phone number so you can share expenses together.</li>
+          <li><strong>Communicate with you</strong> — send account-related emails (password reset, security alerts). We do not send marketing emails unless you opt in.</li>
+          <li><strong>Improve the Service</strong> — analyse aggregate usage patterns to fix bugs and prioritise features.</li>
+          <li><strong>Maintain security</strong> — detect fraud, suspicious activity, and policy violations.</li>
+          <li><strong>Comply with law</strong> — retain or disclose data where required by applicable law, regulation, or legal process.</li>
+        </ul>
+      </section>
+
+      <!-- 4 -->
+      <section class="policy-section" id="how-we-share">
+        <h2>4. How we share your data</h2>
+        <p>We do not sell your personal information. We do not share it with third parties for their marketing purposes. We share data only in the following limited circumstances:</p>
+        <ul>
+          <li><strong>With other users you choose</strong> — expense details are visible to the members of any group or friendship you join.</li>
+          <li><strong>Service providers</strong> — we use Firebase (Google) for authentication, database, and hosting. These vendors are contractually obligated to protect your data.</li>
+          <li><strong>Legal requirements</strong> — we may disclose data if required by law, court order, or to protect the rights and safety of SettleUp and its users.</li>
+          <li><strong>Business transfers</strong> — in the event of a merger or acquisition, your data may be transferred as part of that transaction. We will notify you before any such transfer and your data will remain subject to this policy.</li>
+        </ul>
+      </section>
+
+      <!-- 5 -->
+      <section class="policy-section" id="cookies">
+        <h2>5. Cookies &amp; tracking</h2>
+        <p>Our website uses cookies and similar technologies to maintain your session and understand how the site is used. We use these to:</p>
+        <ul>
+          <li>Keep you signed in across visits</li>
+          <li>Understand aggregate traffic patterns (via Firebase Analytics)</li>
+          <li>Improve performance and reliability</li>
+        </ul>
+        <p>You can disable cookies in your browser settings. Some features of the web app may not function correctly if cookies are disabled. Our mobile apps do not use browser cookies but may use equivalent device identifiers for session management.</p>
+        <p>We honour "Do Not Track" signals where technically feasible, though some analytics collection necessary for security may still occur.</p>
+      </section>
+
+      <!-- 6 -->
+      <section class="policy-section" id="security">
+        <h2>6. Security</h2>
+        <p>We take the security of your data seriously. We use industry-standard measures including:</p>
+        <ul>
+          <li>TLS encryption for all data in transit</li>
+          <li>Firebase security rules to enforce member-only access to expenses and settlements</li>
+          <li>Authentication via Firebase Auth with support for Google Sign-In</li>
+          <li>Principle of least privilege — Firestore rules ensure users can only read or write data they are authorised to access</li>
+        </ul>
+        <p>No transmission over the internet is 100% secure. If a data breach occurs that affects your rights, we will notify you as required by applicable law. You can help protect your account by using a strong password and keeping your sign-in credentials private.</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="policy-section" id="choices">
+        <h2>7. Your choices &amp; rights</h2>
+        <h3>Access and correction</h3>
+        <p>You can review and update your name, email, and phone number at any time from your account settings in the app.</p>
+
+        <h3>Data export</h3>
+        <p>You may request an export of your expense and balance data by contacting us at <a href="mailto:support@settleup.co.in">support@settleup.co.in</a>.</p>
+
+        <h3>Account deletion</h3>
+        <p>You can delete your account from the account settings screen. Deleting your account permanently removes all personal data we hold for you. Non-personal information (e.g. amounts and dates) associated with shared expenses may remain visible to other group members, but will no longer be associated with your name or contact information.</p>
+
+        <h3>Marketing communications</h3>
+        <p>We do not send marketing emails by default. If we ever add this feature, you will be able to unsubscribe at any time.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="policy-section" id="retention">
+        <h2>8. Data retention</h2>
+        <p>We retain your account data for as long as your account is active or as needed to provide the Service. When you delete your account, we remove your personal data within a commercially reasonable time, except where retention is required to comply with legal obligations, resolve disputes, or enforce our agreements.</p>
+        <p>Backups may retain copies for a limited additional period before being overwritten.</p>
+      </section>
+
+      <!-- 9 -->
+      <section class="policy-section" id="children">
+        <h2>9. Children's privacy</h2>
+        <p>SettleUp is not directed to children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided us with personal data, please contact us and we will delete it promptly.</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="policy-section" id="changes">
+        <h2>10. Changes to this policy</h2>
+        <p>We may update this Privacy Policy from time to time. When we make material changes, we will update the "Last updated" date at the top of this page. Continued use of the Service after changes are posted constitutes your acceptance of the updated policy. We encourage you to review this page periodically.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="policy-section" id="contact">
+        <h2>11. Contact us</h2>
+        <p>If you have questions or concerns about this Privacy Policy or how we handle your data, please reach out:</p>
+        <div class="contact-box">
+          <p><strong style="color:var(--text-1)">SettleUp</strong></p>
+          <p>Email: <a href="mailto:support@settleup.co.in">support@settleup.co.in</a></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    <a href="/">Home</a>
+    <a href="/privacy-policy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <br><br>
+    © 2026 SettleUp. All rights reserved.
+  </footer>
+
 </body>
 </html>

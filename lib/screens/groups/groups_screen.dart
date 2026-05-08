@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:settle_up/utils/currencies.dart';
 import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
 import '../../../models/models.dart';
@@ -100,6 +101,12 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AppProvider>();
+    final userBalance = provider.userNetBalanceInGroup(group.id);
+    final isSettled = userBalance.abs() < 0.01;
+    final debts = provider.simplifyGroupDebts(group.id);
+    final settledPct = debts.isEmpty ? 1.0 : group.settledPercent;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -141,33 +148,45 @@ class _GroupCard extends StatelessWidget {
                   ),
                 ),
 
-                // Balance
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AmountText(
-                        amount: group.totalAmount - group.settledAmount,
-                        fontSize: 16),
-                    const SizedBox(height: 3),
-                    Text('\$${group.totalAmount.toStringAsFixed(0)} total',
-                        style: AppTheme.labelSmall),
-                  ],
-                ),
+                // User-specific balance (not group total)
+                if (isSettled)
+                  Text('Settled up',
+                      style: AppTheme.labelSmall
+                          .copyWith(color: AppTheme.textMuted))
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        userBalance > 0 ? 'You are owed' : 'You owe',
+                        style: AppTheme.labelSmall.copyWith(
+                          color: userBalance > 0
+                              ? AppTheme.positive
+                              : AppTheme.negative,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      // Pass signed value so AmountText colors correctly:
+                      // positive (owed to you) → green; negative (you owe) → red
+                      AmountText(
+                          amount: userBalance, fontSize: 16, showSign: false),
+                    ],
+                  ),
               ],
             ),
 
             const SizedBox(height: 14),
 
-            // Progress
-            SettleProgressBar(value: group.settledPercent),
+            // Progress bar: debt-aware (same logic as group detail)
+            SettleProgressBar(value: settledPct),
             const SizedBox(height: 6),
             Row(
               children: [
-                Text('Settled ${(group.settledPercent * 100).round()}%',
+                Text('Settled ${(settledPct * 100).round()}%',
                     style: AppTheme.labelSmall),
                 const Spacer(),
                 Text(
-                    '\$${group.settledAmount.toStringAsFixed(0)} of \$${group.totalAmount.toStringAsFixed(0)}',
+                    '${formatAmount(group.settledPercent * group.totalAmount, provider.defaultCurrency)} of ${formatAmount(group.totalAmount, provider.defaultCurrency)}',
                     style: AppTheme.labelSmall),
               ],
             ),
@@ -270,7 +289,7 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: sel
-                        ? AppTheme.accent.withOpacity(0.15)
+                        ? AppTheme.accent.withValues(alpha: 0.15)
                         : AppTheme.surface,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(

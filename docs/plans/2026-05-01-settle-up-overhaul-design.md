@@ -2,7 +2,6 @@
 title: SettleUp Overhaul — Data Model Cleanup + UX Pass
 date: 2026-05-01
 status: in-progress
-owner: pankaj.ganhotra@catalyst.sh
 ---
 
 # SettleUp Overhaul

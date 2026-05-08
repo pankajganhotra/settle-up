@@ -26,7 +26,7 @@ class GroupsService {
     required String emoji,
     required String createdBy,
     required List<String> memberIds,
-    String defaultCurrency = 'USD',
+    String defaultCurrency = 'INR',
   }) async {
     final id = _uuid.v4();
     final group = Group(

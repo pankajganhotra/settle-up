@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'enums.dart';
 
 class Settlement {
   final String id;
@@ -8,9 +7,13 @@ class Settlement {
   final String toUserId;
   final String? toUserName;
   final double amount;
-  final PaymentMethod method;
   final String? groupId;
   final DateTime date;
+
+  /// Auth uid of the user who recorded this settlement — may differ from the
+  /// payer (3rd-party recording flow). Used for read/delete rule checks and
+  /// to surface the settlement in the recorder's activity feed.
+  final String? createdBy;
 
   const Settlement({
     required this.id,
@@ -19,9 +22,9 @@ class Settlement {
     required this.toUserId,
     this.toUserName,
     required this.amount,
-    required this.method,
     this.groupId,
     required this.date,
+    this.createdBy,
   });
 
   factory Settlement.fromMap(String id, Map<String, dynamic> m) => Settlement(
@@ -31,12 +34,9 @@ class Settlement {
         toUserId: m['toUserId'] as String,
         toUserName: m['toUserName'] as String?,
         amount: (m['amount'] as num).toDouble(),
-        method: PaymentMethod.values.firstWhere(
-          (p) => p.name == (m['method'] as String? ?? 'cash'),
-          orElse: () => PaymentMethod.cash,
-        ),
         groupId: m['groupId'] as String?,
         date: (m['date'] as Timestamp).toDate(),
+        createdBy: m['createdBy'] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -45,8 +45,8 @@ class Settlement {
         'toUserId': toUserId,
         'toUserName': toUserName,
         'amount': amount,
-        'method': method.name,
         'groupId': groupId,
         'date': Timestamp.fromDate(date),
+        if (createdBy != null) 'createdBy': createdBy,
       };
 }

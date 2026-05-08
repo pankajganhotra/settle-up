@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../models/models.dart';
+import '../utils/money.dart';
 
 class BalancesService {
   final FirebaseFirestore _db;
@@ -50,12 +52,19 @@ class BalancesService {
     for (final doc in settleSnap.docs) {
       final s = Settlement.fromMap(doc.id, doc.data() as Map<String, dynamic>);
       if (s.fromUserId == currentUserId) {
+        // I paid toUser → reduces my debt (balances[to] was negative, now less so)
+        debugPrint('[computeBalances] I(${currentUserId.substring(0,6)}) paid '
+            '${s.toUserId.substring(0,6)} \$${s.amount} → balances[to] += ${s.amount}');
         balances[s.toUserId] = (balances[s.toUserId] ?? 0) + s.amount;
       } else if (s.toUserId == currentUserId) {
+        // fromUser paid me → reduces their debt (balances[from] was positive, now less so)
+        debugPrint('[computeBalances] ${s.fromUserId.substring(0,6)} paid '
+            'me(${currentUserId.substring(0,6)}) \$${s.amount} → balances[from] -= ${s.amount}');
         balances[s.fromUserId] = (balances[s.fromUserId] ?? 0) - s.amount;
       }
     }
 
-    return balances;
+    // Round at the end so cents don't drift due to float arithmetic.
+    return balances.map((k, v) => MapEntry(k, roundMoney(v)));
   }
 }

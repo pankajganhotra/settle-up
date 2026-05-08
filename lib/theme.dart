@@ -2,119 +2,357 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // ── Palette ──────────────────────────────────────────────
-  static const Color bg         = Color(0xFF1E1E1E);
-  static const Color surface    = Color(0xFF2A2A2A);
-  static const Color surfaceAlt = Color(0xFF333333);
-  static const Color border     = Color(0xFF404040);
-  static const Color divider    = Color(0xFF2D2D2D);
+  // ── Dark Palette ─────────────────────────────────────────
+  static const Color bg         = Color(0xFF0F1115);
+  static const Color surface    = Color(0xFF171A21);
+  static const Color surfaceAlt = Color(0xFF1E222B);
 
-  static const Color textPrimary   = Color(0xFFF0F0F0);
-  static const Color textSecondary = Color(0xFFAAAAAA);
-  static const Color textMuted     = Color(0xFF555555);
+  static const Color border     = Color(0xFF2B313D);
+  static const Color divider    = Color(0xFF232833);
 
-  static const Color accent    = Color(0xFFF0F0F0); // CTA / active
-  static const Color positive  = Color(0xFFC8F0C8); // owed to you
-  static const Color negative  = Color(0xFFF0C8C8); // you owe
-  static const Color positiveBg = Color(0x14C8F0C8);
-  static const Color negativeBg = Color(0x14F0C8C8);
+  static const Color textPrimary   = Color(0xFFF5F7FA);
+  static const Color textSecondary = Color(0xFFB0B7C3);
+  static const Color textMuted     = Color(0xFF6B7280);
+
+  static const Color accent    = Color(0xFF7C9EFF);
+
+  static const Color positive   = Color(0xFF7EE2A8);
+  static const Color negative   = Color(0xFFFF9B9B);
+
+  static const Color positiveBg = Color(0x1A7EE2A8);
+  static const Color negativeBg = Color(0x1AFF9B9B);
+
+  // ── Shadows ──────────────────────────────────────────────
+  static const List<BoxShadow> paperShadow = [
+    BoxShadow(
+      color: Color(0x22000000),
+      blurRadius: 18,
+      offset: Offset(0, 6),
+    ),
+  ];
+
+  static const List<BoxShadow> navShadow = [
+    BoxShadow(
+      color: Color(0x44000000),
+      blurRadius: 20,
+      offset: Offset(0, -4),
+    ),
+  ];
 
   // ── TextStyles ───────────────────────────────────────────
   static TextStyle get displayLarge => GoogleFonts.dmSans(
-    fontSize: 44, fontWeight: FontWeight.w700,
-    letterSpacing: -2, color: textPrimary,
-  );
+        fontSize: 44,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -2,
+        color: textPrimary,
+      );
+
   static TextStyle get headingLarge => GoogleFonts.dmSans(
-    fontSize: 26, fontWeight: FontWeight.w700,
-    letterSpacing: -0.5, color: textPrimary,
-  );
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        color: textPrimary,
+      );
+
   static TextStyle get headingMedium => GoogleFonts.dmSans(
-    fontSize: 20, fontWeight: FontWeight.w700,
-    letterSpacing: -0.3, color: textPrimary,
-  );
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        color: textPrimary,
+      );
+
   static TextStyle get bodyLarge => GoogleFonts.dmSans(
-    fontSize: 15, fontWeight: FontWeight.w400, color: textPrimary,
-  );
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: textPrimary,
+      );
+
   static TextStyle get bodyMedium => GoogleFonts.dmSans(
-    fontSize: 14, fontWeight: FontWeight.w400, color: textSecondary,
-  );
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: textSecondary,
+      );
+
   static TextStyle get labelSmall => GoogleFonts.dmSans(
-    fontSize: 11, fontWeight: FontWeight.w500,
-    letterSpacing: 0.08, color: textMuted,
-  );
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.2,
+        color: textMuted,
+      );
+
   static TextStyle get sectionTitle => GoogleFonts.dmSans(
-    fontSize: 11, fontWeight: FontWeight.w600,
-    letterSpacing: 0.08, color: textMuted,
-  ).copyWith(letterSpacing: 0.1);
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
+        color: textMuted,
+      );
 
   // ── Theme ────────────────────────────────────────────────
   static ThemeData get dark => ThemeData(
-    brightness: Brightness.dark,
-    scaffoldBackgroundColor: bg,
-    colorScheme: const ColorScheme.dark(
-      background: bg,
-      surface: surface,
-      primary: accent,
-      secondary: accent,
-      onPrimary: Color(0xFF111111),
-      onBackground: textPrimary,
-      onSurface: textPrimary,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: bg,
+
+        colorScheme: const ColorScheme.dark(
+          surface: surface,
+          primary: accent,
+          secondary: accent,
+          onPrimary: Colors.white,
+          onSurface: textPrimary,
+        ),
+
+        textTheme: GoogleFonts.dmSansTextTheme(
+          ThemeData.dark().textTheme,
+        ),
+
+        appBarTheme: AppBarTheme(
+          backgroundColor: bg,
+          elevation: 0,
+          centerTitle: false,
+          iconTheme: const IconThemeData(color: textSecondary),
+          titleTextStyle: headingLarge,
+        ),
+
+        bottomNavigationBarTheme:
+            const BottomNavigationBarThemeData(
+          backgroundColor: bg,
+          selectedItemColor: accent,
+          unselectedItemColor: textMuted,
+          elevation: 0,
+          type: BottomNavigationBarType.fixed,
+        ),
+
+        dividerTheme: const DividerThemeData(
+          color: divider,
+          thickness: 1,
+        ),
+
+        cardTheme: CardThemeData(
+          color: surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: surfaceAlt,
+
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: border),
+          ),
+
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: border),
+          ),
+
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: accent,
+              width: 1.4,
+            ),
+          ),
+
+          hintStyle: bodyMedium.copyWith(
+            color: textMuted,
+          ),
+
+          labelStyle: bodyMedium,
+        ),
+
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(50),
+
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+
+            textStyle: GoogleFonts.dmSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+
+            elevation: 0,
+          ),
+        ),
+
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.iOS:
+                CupertinoPageTransitionsBuilder(),
+            TargetPlatform.android:
+                FadeUpwardsPageTransitionsBuilder(),
+          },
+        ),
+      );
+
+  // ── Light Palette ────────────────────────────────────────
+  static const Color bgLight         = Color(0xFFF6F8FC);
+  static const Color surfaceLight    = Color(0xFFFFFFFF);
+  static const Color surfaceAltLight = Color(0xFFF1F4F9);
+
+  static const Color borderLight     = Color(0xFFE3E8EF);
+  static const Color dividerLight    = Color(0xFFE9EDF3);
+
+  static const Color textPrimaryLight   = Color(0xFF111827);
+  static const Color textSecondaryLight = Color(0xFF4B5563);
+  static const Color textMutedLight     = Color(0xFF9CA3AF);
+
+  static const Color accentLight    = Color(0xFF4F7CFF);
+
+  static const Color positiveLight   = Color(0xFF15803D);
+  static const Color negativeLight   = Color(0xFFDC2626);
+
+  static const Color positiveBgLight = Color(0x1415803D);
+  static const Color negativeBgLight = Color(0x14DC2626);
+
+  // ── Light Shadows ────────────────────────────────────────
+  static const List<BoxShadow> paperShadowLight = [
+    BoxShadow(
+      color: Color(0x12000000),
+      blurRadius: 18,
+      offset: Offset(0, 6),
     ),
-    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
-    appBarTheme: AppBarTheme(
-      backgroundColor: bg,
-      elevation: 0,
-      centerTitle: false,
-      iconTheme: const IconThemeData(color: textSecondary),
-      titleTextStyle: headingLarge,
+  ];
+
+  static const List<BoxShadow> navShadowLight = [
+    BoxShadow(
+      color: Color(0x14000000),
+      blurRadius: 20,
+      offset: Offset(0, -4),
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: bg,
-      selectedItemColor: textPrimary,
-      unselectedItemColor: textMuted,
-      elevation: 0,
-      type: BottomNavigationBarType.fixed,
-    ),
-    dividerTheme: const DividerThemeData(color: divider, thickness: 1),
-    cardTheme: CardThemeData(
-      color: surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: surfaceAlt,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF444444)),
-      ),
-      hintStyle: bodyMedium.copyWith(color: textMuted),
-      labelStyle: bodyMedium,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: accent,
-        foregroundColor: const Color(0xFF111111),
-        minimumSize: const Size.fromHeight(50),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w600),
-        elevation: 0,
-      ),
-    ),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-      },
-    ),
-  );
+  ];
+
+  // ── Light Theme ──────────────────────────────────────────
+  static ThemeData get light => ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: bgLight,
+
+        colorScheme: const ColorScheme.light(
+          surface: surfaceLight,
+          primary: accentLight,
+          secondary: accentLight,
+          onPrimary: Colors.white,
+          onSurface: textPrimaryLight,
+        ),
+
+        textTheme: GoogleFonts.dmSansTextTheme(
+          ThemeData.light().textTheme,
+        ),
+
+        appBarTheme: AppBarTheme(
+          backgroundColor: bgLight,
+          elevation: 0,
+          centerTitle: false,
+
+          iconTheme: const IconThemeData(
+            color: textSecondaryLight,
+          ),
+
+          titleTextStyle: headingLarge.copyWith(
+            color: textPrimaryLight,
+          ),
+        ),
+
+        bottomNavigationBarTheme:
+            const BottomNavigationBarThemeData(
+          backgroundColor: bgLight,
+          selectedItemColor: accentLight,
+          unselectedItemColor: textMutedLight,
+          elevation: 0,
+          type: BottomNavigationBarType.fixed,
+        ),
+
+        dividerTheme: const DividerThemeData(
+          color: dividerLight,
+          thickness: 1,
+        ),
+
+        cardTheme: CardThemeData(
+          color: surfaceLight,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: surfaceAltLight,
+
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: borderLight,
+            ),
+          ),
+
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: borderLight,
+            ),
+          ),
+
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: accentLight,
+              width: 1.4,
+            ),
+          ),
+
+          hintStyle: bodyMedium.copyWith(
+            color: textMutedLight,
+          ),
+
+          labelStyle: bodyMedium.copyWith(
+            color: textSecondaryLight,
+          ),
+        ),
+
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accentLight,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(50),
+
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+
+            textStyle: GoogleFonts.dmSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+
+            elevation: 0,
+          ),
+        ),
+
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.iOS:
+                CupertinoPageTransitionsBuilder(),
+            TargetPlatform.android:
+                FadeUpwardsPageTransitionsBuilder(),
+          },
+        ),
+      );
 }

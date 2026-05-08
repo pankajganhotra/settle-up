@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../utils/money.dart';
 
 enum AppState { loading, unauthenticated, authenticated }
 
@@ -19,12 +20,11 @@ class AppProvider extends ChangeNotifier {
   List<Settlement> _settlements = [];
   Map<String, double> _balances = {};
   Map<String, Participant> _participantCache = {};
-  /// Ghosts the current user has created (placeholder participants the user
-  /// added but who haven't been split with yet). Used so the friends list
-  /// surfaces zero-balance ghosts in addition to anyone with an open balance.
   List<GhostUser> _myGhosts = [];
   String? _error;
   bool _isLoading = false;
+  ThemeMode _themeMode = ThemeMode.system;
+  String _defaultCurrency = 'INR';
 
   StreamSubscription<List<Group>>? _groupsSub;
   StreamSubscription<List<Expense>>? _expensesSub;
@@ -40,8 +40,20 @@ class AppProvider extends ChangeNotifier {
   Map<String, double> get balances => _balances;
   String? get error            => _error;
   bool get isLoading           => _isLoading;
+  ThemeMode get themeMode      => _themeMode;
+  String get defaultCurrency   => _defaultCurrency;
 
   FirestoreService get firestoreService => _firestoreService;
+
+  void toggleTheme() {
+    _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    notifyListeners();
+  }
+
+  void setDefaultCurrency(String code) {
+    _defaultCurrency = code;
+    notifyListeners();
+  }
 
   double get totalOwedToMe => _balances.values
       .where((b) => b > 0).fold(0.0, (s, b) => s + b);
@@ -84,6 +96,116 @@ class AppProvider extends ChangeNotifier {
     return out;
   }
 
+  // ── Per-group balance helpers ─────────────────────────────
+  /// Net balance for the current user within a single group.
+  /// Positive = others owe you (you paid more than your share).
+  /// Negative = you owe others.
+  ///
+  /// Derived from the simplified (min-cash-flow) debt set so the per-group net
+  /// matches what the user sees in the group's "Who owes whom" rows. Falls
+  /// back to the raw split/settlement sum when the user has no simplified
+  /// edges (e.g. perfectly even share within a 2-person group).
+  double userNetBalanceInGroup(String groupId) {
+    if (_currentUser == null) return 0;
+    final uid = _currentUser!.id;
+    final simplified = simplifyGroupDebts(groupId);
+    var balance = 0.0;
+    for (final d in simplified) {
+      if (d.creditorId == uid) balance += d.amount;
+      if (d.debtorId == uid) balance -= d.amount;
+    }
+    return roundMoney(balance);
+  }
+
+  /// Pairwise debts within [groupId] derived from locally-cached expenses and
+  /// group-scoped settlements. Returns only one entry per pair (positive
+  /// direction: debtorId owes creditorId).
+  List<GroupDebt> groupRawDebts(String groupId) {
+    final matrix = <String, Map<String, double>>{};
+
+    void adjust(String from, String to, double delta) {
+      (matrix[from] ??= {})[to] = ((matrix[from]?[to]) ?? 0) + delta;
+      (matrix[to] ??= {})[from] = ((matrix[to]?[from]) ?? 0) - delta;
+    }
+
+    for (final e in _expenses.where((e) => e.groupId == groupId)) {
+      if (e.amount <= 0) continue;
+      for (final payer in e.paidByShares) {
+        final prop = payer.amount / e.amount;
+        for (final consumer in e.splits) {
+          if (consumer.userId == payer.userId) continue;
+          adjust(consumer.userId, payer.userId, consumer.amount * prop);
+        }
+      }
+    }
+
+    for (final s in _settlements.where((s) => s.groupId == groupId)) {
+      adjust(s.fromUserId, s.toUserId, -s.amount);
+    }
+
+    final debts = <GroupDebt>[];
+    final seen = <String>{};
+    for (final from in matrix.keys) {
+      for (final to in (matrix[from] ?? {}).keys) {
+        final amount = (matrix[from]?[to]) ?? 0;
+        if (amount > 0.005 && !seen.contains('$from|$to')) {
+          seen.add('$from|$to');
+          seen.add('$to|$from');
+          debts.add(GroupDebt(
+              debtorId: from, creditorId: to, amount: roundMoney(amount)));
+        }
+      }
+    }
+
+    debts.sort((a, b) => b.amount.compareTo(a.amount));
+    return debts;
+  }
+
+  /// Min-cash-flow simplification of group debts.
+  /// Minimises transaction count while preserving all net balances.
+  List<GroupDebt> simplifyGroupDebts(String groupId) {
+    final raw = groupRawDebts(groupId);
+    if (raw.isEmpty) return [];
+
+    final net = <String, double>{};
+    for (final d in raw) {
+      net[d.debtorId] = (net[d.debtorId] ?? 0) - d.amount;
+      net[d.creditorId] = (net[d.creditorId] ?? 0) + d.amount;
+    }
+
+    final creditors = net.entries.where((e) => e.value > 0.005).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final debtors = net.entries.where((e) => e.value < -0.005).toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+
+    final simplified = <GroupDebt>[];
+    var ci = 0;
+    var di = 0;
+    var cBal = creditors.isEmpty ? 0.0 : creditors[0].value;
+    var dBal = debtors.isEmpty ? 0.0 : debtors[0].value.abs();
+
+    while (ci < creditors.length && di < debtors.length) {
+      final transfer = dBal < cBal ? dBal : cBal;
+      simplified.add(GroupDebt(
+        debtorId: debtors[di].key,
+        creditorId: creditors[ci].key,
+        amount: roundMoney(transfer),
+      ));
+      cBal -= transfer;
+      dBal -= transfer;
+      if (cBal < 0.005) {
+        ci++;
+        if (ci < creditors.length) cBal = creditors[ci].value;
+      }
+      if (dBal < 0.005) {
+        di++;
+        if (di < debtors.length) dBal = debtors[di].value.abs();
+      }
+    }
+
+    return simplified;
+  }
+
   // ── Init ─────────────────────────────────────────────────
   AppProvider() {
     _authService.authStateChanges.listen(_onAuthStateChanged);
@@ -113,6 +235,10 @@ class AppProvider extends ChangeNotifier {
     try {
       _currentUser = await _authService.ensureAppUser();
       debugPrint('[AppProvider] ensured AppUser: ${_currentUser?.id}');
+      // Sync default currency from user profile on first load.
+      if (_currentUser != null) {
+        _defaultCurrency = _currentUser!.defaultCurrency;
+      }
       await _cancelSubscriptions();
       _loadGroups();
       _loadExpenses();
@@ -203,6 +329,7 @@ class AppProvider extends ChangeNotifier {
     _expensesSub = _firestoreService.expensesForUser(_currentUser!.id).listen(
       (expenses) {
         _expenses = expenses;
+        _recomputeBalancesFromLocal();
         notifyListeners();
       },
       onError: (e) {
@@ -219,6 +346,7 @@ class AppProvider extends ChangeNotifier {
         _firestoreService.settlementsForUser(_currentUser!.id).listen(
       (settlements) {
         _settlements = settlements;
+        _recomputeBalancesFromLocal();
         notifyListeners();
       },
       onError: (e) {
@@ -265,7 +393,46 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> refreshBalances() async {
-    await _loadBalances();
+    _recomputeBalancesFromLocal();
+    notifyListeners();
+    // Populate participant cache for any IDs not yet resolved.
+    final newIds = _balances.keys
+        .where((id) => !_participantCache.containsKey(id) && id != _currentUser?.id)
+        .toList();
+    if (newIds.isNotEmpty) {
+      final resolved = await _resolveParticipants(newIds);
+      _participantCache = {..._participantCache, ...resolved};
+      notifyListeners();
+    }
+  }
+
+  void _recomputeBalancesFromLocal() {
+    if (_currentUser == null) return;
+    final uid = _currentUser!.id;
+    final map = <String, double>{};
+    for (final e in _expenses) {
+      if (e.isDeleted || e.amount <= 0) continue;
+      for (final payer in e.paidByShares) {
+        final prop = payer.amount / e.amount;
+        for (final consumer in e.splits) {
+          if (consumer.userId == payer.userId) continue;
+          final contribution = consumer.amount * prop;
+          if (payer.userId == uid) {
+            map[consumer.userId] = (map[consumer.userId] ?? 0) + contribution;
+          } else if (consumer.userId == uid) {
+            map[payer.userId] = (map[payer.userId] ?? 0) - contribution;
+          }
+        }
+      }
+    }
+    for (final s in _settlements) {
+      if (s.fromUserId == uid) {
+        map[s.toUserId] = (map[s.toUserId] ?? 0) + s.amount;
+      } else if (s.toUserId == uid) {
+        map[s.fromUserId] = (map[s.fromUserId] ?? 0) - s.amount;
+      }
+    }
+    _balances = map;
   }
 
   // ── Auth actions ─────────────────────────────────────────
@@ -393,24 +560,43 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Settlement actions ────────────────────────────────────
+  // [fromUser] is the debtor (the one paying), [toUser] is the creditor.
+  // The current signed-in user is recorded as the actor; they may differ
+  // from the payer in the 3rd-party recording flow.
   Future<void> settleUp({
+    required Participant fromUser,
     required Participant toUser,
     required double amount,
-    required PaymentMethod method,
     String? groupId,
   }) async {
-    if (_currentUser == null) return;
+    final me = _currentUser?.id;
+    if (me == null) return;
     _setLoading(true);
     try {
+      debugPrint('[settleUp] from=${fromUser.id}(${fromUser.name}) '
+          'to=${toUser.id}(${toUser.name}) amount=$amount by=$me');
       await _firestoreService.recordSettlement(
-        fromUserId: _currentUser!.id,
-        fromUserName: _currentUser!.name,
+        fromUserId: fromUser.id,
+        fromUserName: fromUser.name,
         toUserId: toUser.id,
         toUserName: toUser.name,
         amount: amount,
-        method: method,
+        recordedBy: me,
         groupId: groupId,
       );
+      await refreshBalances();
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> deleteSettlement(Settlement settlement) async {
+    _setLoading(true);
+    try {
+      await _firestoreService.settlements.deleteSettlement(settlement);
       await refreshBalances();
     } catch (e) {
       _error = e.toString();

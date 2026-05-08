@@ -18,11 +18,15 @@ class SettleUpApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => AppProvider(),
-      child: MaterialApp(
-        title: 'SettleUp',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        home: const AppRouter(),
+      child: Consumer<AppProvider>(
+        builder: (_, provider, __) => MaterialApp(
+          title: 'SettleUp',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: provider.themeMode,
+          home: const AppRouter(),
+        ),
       ),
     );
   }

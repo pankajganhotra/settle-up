@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/expense_slidable.dart';
+import '../../utils/currencies.dart';
 import 'settle_screen.dart';
 import './expense/expense_detail_screen.dart';
 import 'owed_breakdown_screen.dart';
 import 'shell_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -30,15 +32,47 @@ class HomeScreen extends StatelessWidget {
               // ── Header ──────────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text('Good morning,',
-                          style: AppTheme.labelSmall.copyWith(fontSize: 12)),
-                      const SizedBox(height: 3),
-                      Text(user?.name.split(' ').first ?? 'Friend',
-                          style: AppTheme.headingLarge),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _greeting(),
+                              style: AppTheme.labelSmall.copyWith(fontSize: 12),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              user?.name.split(' ').first ?? 'Friend',
+                              style: AppTheme.headingLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        ),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: AppTheme.surface,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.settings_outlined,
+                            color: AppTheme.textSecondary,
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -55,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                         Text('NET BALANCE', style: AppTheme.sectionTitle),
                         const SizedBox(height: 12),
                         Text(
-                          '${provider.netBalance > 0.005 ? '+' : provider.netBalance < -0.005 ? '-' : ''}\$${provider.netBalance.abs().toStringAsFixed(2)}',
+                          formatAmountSigned(provider.netBalance, provider.defaultCurrency),
                           style: AppTheme.displayLarge.copyWith(
                             color: provider.netBalance > 0.005
                                 ? AppTheme.positive
@@ -110,9 +144,9 @@ class HomeScreen extends StatelessWidget {
 
               // ── Settle up quick row ──────────────────────
               if (provider.friendBalances.isNotEmpty) ...[
-                SliverToBoxAdapter(
+                const SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
                     child: SectionHeader(title: 'Settle Up'),
                   ),
                 ),
@@ -154,48 +188,69 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-              if (provider.expenses.isEmpty)
-                const SliverToBoxAdapter(
-                  child: EmptyState(
-                    emoji: '🧾',
-                    title: 'No expenses yet',
-                    subtitle: 'Tap + to add your first expense',
-                  ),
-                )
-              else
-                SliverToBoxAdapter(
+              Builder(builder: (context) {
+                final userId = provider.currentUser!.id;
+                final recentItems = _mergeAndSort(
+                  provider.expenses,
+                  provider.settlements,
+                ).take(5).toList();
+                if (recentItems.isEmpty) {
+                  return const SliverToBoxAdapter(
+                    child: EmptyState(
+                      emoji: '🧾',
+                      title: 'No activity yet',
+                      subtitle: 'Tap + to add your first expense',
+                    ),
+                  );
+                }
+                return SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: AppCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 4),
                       child: Column(
-                        children: List.generate(
-                          provider.expenses.take(5).length,
-                          (i) {
-                            final e = provider.expenses[i];
-                            final userId = provider.currentUser!.id;
-                            return Column(
-                              children: [
-                                _ExpenseRow(
+                        children: List.generate(recentItems.length, (i) {
+                          final item = recentItems[i];
+                          final Widget row;
+                          if (item is Settlement) {
+                            row = _SettlementRow(
+                              settlement: item,
+                              currentUserId: userId,
+                            );
+                          } else {
+                            final e = item as Expense;
+                            row = ExpenseSlidable(
+                              expense: e,
+                              child: Container(
+                                color: AppTheme.surface,
+                                child: _ExpenseRow(
                                   expense: e,
                                   userId: userId,
                                   onTap: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => ExpenseDetailScreen(expense: e),
+                                      builder: (_) =>
+                                          ExpenseDetailScreen(expense: e),
                                     ),
                                   ),
                                 ),
-                                if (i < provider.expenses.take(5).length - 1)
-                                  const Divider(height: 1),
-                              ],
+                              ),
                             );
-                          },
-                        ),
+                          }
+                          return Column(
+                            children: [
+                              row,
+                              if (i < recentItems.length - 1)
+                                const Divider(height: 1),
+                            ],
+                          );
+                        }),
                       ),
                     ),
                   ),
-                ),
+                );
+              }),
 
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
@@ -204,6 +259,23 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+String _greeting() {
+  final hour = DateTime.now().hour;
+  if (hour < 12) return 'Good morning,';
+  if (hour < 17) return 'Good afternoon,';
+  return 'Good evening,';
+}
+
+List<Object> _mergeAndSort(List<Expense> expenses, List<Settlement> settlements) {
+  final items = <Object>[...expenses, ...settlements];
+  items.sort((a, b) {
+    final da = a is Expense ? a.createdAt : (a as Settlement).date;
+    final db = b is Expense ? b.createdAt : (b as Settlement).date;
+    return db.compareTo(da);
+  });
+  return items;
 }
 
 // ── Sub-widgets ───────────────────────────────────────────────
@@ -312,38 +384,106 @@ class _ExpenseRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 13),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            DateTimeLead(expense.createdAt),
+            const SizedBox(width: 10),
             ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(expense.title,
-                      style: AppTheme.bodyLarge.copyWith(
-                        fontSize: 14, fontWeight: FontWeight.w500,
-                      )),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (expense.groupName != null) ...[
-                        GroupTag(label: expense.groupName!),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        DateFormat('MMM d').format(expense.date),
-                        style: AppTheme.labelSmall,
-                      ),
-                    ],
+                  Text(
+                    expense.title,
+                    style: AppTheme.bodyLarge.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  if (expense.groupName != null) ...[
+                    const SizedBox(height: 3),
+                    GroupTag(label: expense.groupName!),
+                  ],
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             AmountText(amount: share),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SettlementRow extends StatelessWidget {
+  final Settlement settlement;
+  final String currentUserId;
+
+  const _SettlementRow({
+    required this.settlement,
+    required this.currentUserId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isSender = settlement.fromUserId == currentUserId;
+    final otherName = isSender
+        ? (settlement.toUserName ?? 'someone')
+        : (settlement.fromUserName ?? 'someone');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          DateTimeLead(settlement.date),
+          const SizedBox(width: 10),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              isSender
+                  ? Icons.arrow_upward_rounded
+                  : Icons.arrow_downward_rounded,
+              color: isSender ? AppTheme.negative : AppTheme.positive,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isSender ? 'You paid $otherName' : '$otherName paid you',
+                  style: AppTheme.bodyLarge
+                      .copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 3),
+                Text('Marked as paid', style: AppTheme.labelSmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
+            style: TextStyle(
+              color: isSender ? AppTheme.negative : AppTheme.positive,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
 import '../../../models/models.dart';
 import '../../../widgets/common_widgets.dart';
+import '../../../utils/currencies.dart';
 import '../settle_screen.dart';
 
 class FriendsScreen extends StatefulWidget {
@@ -286,8 +287,8 @@ class _GhostFriendRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       fb.owesYou
-                          ? 'Owes you \$${fb.balance.abs().toStringAsFixed(2)}'
-                          : 'You owe \$${fb.balance.abs().toStringAsFixed(2)}',
+                          ? 'Owes you ${formatAmount(fb.balance.abs(), context.read<AppProvider>().defaultCurrency)}'
+                          : 'You owe ${formatAmount(fb.balance.abs(), context.read<AppProvider>().defaultCurrency)}',
                       style: AppTheme.labelSmall,
                     ),
                   ],
