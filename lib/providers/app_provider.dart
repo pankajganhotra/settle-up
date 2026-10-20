@@ -469,6 +469,15 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _authService.signOut();
+    _clearSession();
+  }
+
+  Future<void> deleteAccount() async {
+    await _authService.deleteAccount();
+    _clearSession();
+  }
+
+  void _clearSession() {
     _groups = [];
     _expenses = [];
     _balances = {};

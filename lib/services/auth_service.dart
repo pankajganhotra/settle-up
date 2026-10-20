@@ -78,6 +78,18 @@ class AuthService {
     await _auth.signOut();
   }
 
+  /// Deletes the Firebase Auth account. The `onAuthUserDeleted` Cloud Function
+  /// removes the `users/{uid}` profile. Throws [FirebaseAuthException] with
+  /// code `requires-recent-login` if the session is too old.
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await user.delete();
+    _verificationId = null;
+    _webConfirmation = null;
+    _pendingName = null;
+  }
+
   // ── Helpers ──────────────────────────────────────────────
   Future<AppUser> _fetchOrCreateUser(User firebaseUser, {String? name}) async {
     final doc = await _db.collection('users').doc(firebaseUser.uid).get();

@@ -1,7 +1,7 @@
 name: settle_up
 description: Split expenses and settle balances with friends and groups.
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+5
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -27,11 +27,27 @@ dependencies:
   flutter_slidable: ^3.1.0
   shimmer: ^3.0.0
   lottie: ^3.1.0
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: "assets/branding/icon.png"
+  android: true
+  adaptive_icon_background: "#0F1115"
+  adaptive_icon_foreground: "assets/branding/icon_foreground.png"
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    background_color: "#0F1115"
+    theme_color: "#7C9EFF"
+  macos:
+    generate: true
 
 flutter:
   uses-material-design: true

@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../providers/app_provider.dart';
 import '../widgets/common_widgets.dart';
@@ -180,6 +182,39 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
 
+            // ── Legal ────────────────────────────────────
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('LEGAL', style: AppTheme.sectionTitle),
+                    const SizedBox(height: 10),
+                    _SettingsCard(
+                      child: Column(
+                        children: [
+                          _ActionTile(
+                            icon: Icons.privacy_tip_outlined,
+                            label: 'Privacy Policy',
+                            color: AppTheme.textSecondary,
+                            onTap: () => _openUrl(context, _privacyUrl),
+                          ),
+                          const Divider(height: 20),
+                          _ActionTile(
+                            icon: Icons.description_outlined,
+                            label: 'Terms of Service',
+                            color: AppTheme.textSecondary,
+                            onTap: () => _openUrl(context, _termsUrl),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
             // ── Danger zone ──────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
@@ -197,6 +232,13 @@ class SettingsScreen extends StatelessWidget {
                             label: 'Sign Out',
                             color: AppTheme.negative,
                             onTap: () => _confirmSignOut(context),
+                          ),
+                          const Divider(height: 20),
+                          _ActionTile(
+                            icon: Icons.delete_forever_rounded,
+                            label: 'Delete Account',
+                            color: AppTheme.negative,
+                            onTap: () => _confirmDeleteAccount(context),
                           ),
                         ],
                       ),
@@ -242,7 +284,61 @@ class SettingsScreen extends StatelessWidget {
       await context.read<AppProvider>().signOut();
     }
   }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: Text('Delete account?', style: AppTheme.headingMedium),
+        content: Text(
+            'Your profile, name and phone number will be permanently '
+            'deleted. Expenses you shared with others stay in their '
+            'groups so their balances remain correct. This cannot be undone.',
+            style: AppTheme.bodyMedium),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel',
+                style: AppTheme.bodyMedium
+                    .copyWith(color: AppTheme.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Delete',
+                style: AppTheme.bodyMedium
+                    .copyWith(color: AppTheme.negative)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final provider = context.read<AppProvider>();
+    try {
+      await provider.deleteAccount();
+      if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } on FirebaseAuthException catch (e) {
+      final msg = e.code == 'requires-recent-login'
+          ? 'For your security, sign out and sign back in, then try again.'
+          : 'Could not delete account. Please try again.';
+      messenger.showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<void> _openUrl(BuildContext context, String url) async {
+    final ok =
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not open $url')));
+    }
+  }
 }
+
+const _privacyUrl = 'https://settle-up-fb6a2.web.app/privacy-policy.html';
+const _termsUrl = 'https://settle-up-fb6a2.web.app/terms.html';
 
 class _SettingsCard extends StatelessWidget {
   final Widget child;

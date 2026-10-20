@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,8 @@ import 'providers/app_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Diagnostic logs include user ids/names; keep them out of release logcat.
+  if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
   await Firebase.initializeApp();
   runApp(const SettleUpApp());
 }

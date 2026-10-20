@@ -9,8 +9,9 @@ Target: first public release on **Google Play** (fastest, cheapest). iOS second.
 ## 0. Blockers found in repo (fix first)
 
 - [ ] **`lib/firebase_options.dart` missing** — run `flutterfire configure`. App won't build a clean release without it (or confirm it's generated at build time).
-- [ ] **No `android/key.properties` + keystore** — signing config in `build.gradle.kts` reads these but they don't exist. See §3.
+- [x] **No `android/key.properties` + keystore** — signing config in `build.gradle.kts` reads these but they don't exist. See §3.
 - [ ] **Release minify OFF** — `isMinifyEnabled = false`, `isShrinkResources = false`. Turn on for smaller APK/AAB + basic obfuscation (add ProGuard keep rules for Firebase/Flutter).
+- [ ] **No SHA fingerprints in Firebase** — `google-services.json` has 0 Android OAuth clients. Phone OTP (Play Integrity) can fail in release. Add upload-key SHA-1/SHA-256 (`keytool -list -v -keystore android/settleup-keystore.jks`) **and** Play App Signing SHA-1/SHA-256 (Play Console → Test and release → App integrity) in Firebase → Project settings → Android app, then re-download `google-services.json` and rebuild.
 - [ ] **README is Flutter default placeholder** — rewrite before making repo public.
 - [ ] **Firestore security rules review** — `firestore.rules` must deny cross-user reads/writes. Audit before launch (money data).
 
@@ -18,28 +19,28 @@ Target: first public release on **Google Play** (fastest, cheapest). iOS second.
 
 ## 1. Pre-launch engineering
 
-- [ ] Bump real version in `pubspec.yaml` (drop `-pre`): `version: 1.0.0+1` for first store build.
+- [x] Version `1.0.0+5` (versionCode 5, above any earlier upload).
 - [ ] `flutter analyze` clean, `dart format` applied.
-- [ ] `flutter test` green. Current coverage thin (3 files) — add tests for split math + settlement balance (correctness = trust for a money app).
+- [x] `flutter test` green. Current coverage thin (3 files) — add tests for split math + settlement balance (correctness = trust for a money app).
 - [ ] Crash/analytics: add `firebase_crashlytics` + `firebase_analytics`.
-- [ ] Remove debug logging / test Firebase project; point to **prod** Firebase project.
-- [ ] App icon + splash (`flutter_launcher_icons`, `flutter_native_splash`) — no default Flutter icon.
+- [x] Release builds silence `debugPrint` (logs contained user ids). Prod Firebase project: `settle-up-fb6a2`.
+- [x] App icon (`flutter_launcher_icons`, source in `assets/branding/`) — adaptive Android + iOS + web + macOS. Splash still default.
 - [ ] Deep-link / invite flow tested (group invites, ghost-user claim).
 - [ ] Offline + error states (no-network, Firestore permission-denied) handled gracefully.
 
 ## 2. Legal / policy (mandatory for Play)
 
-- [ ] **Privacy policy** hosted at a public URL (app collects email, names, financial-adjacent balances). Required.
-- [ ] **Data safety form** in Play Console — declare auth email, user content, analytics.
-- [ ] Account **deletion** flow in-app + deletion URL — Google now requires for accounts.
-- [ ] Terms of Service page.
+- [x] **Privacy policy** hosted at a public URL (app collects email, names, financial-adjacent balances). Required.
+- [ ] **Data safety form** in Play Console — declare: phone number, name, photo (optional), financial info (expenses/balances, user-entered), contacts-like data entered about others (ghost users: name + phone), FCM device ids. No ads, no analytics SDK. Data encrypted in transit; deletion available in-app.
+- [x] Account **deletion** flow in-app + deletion URL — Google now requires for accounts. Done: Settings → Delete Account + `onAuthUserDeleted` function (deploy functions!). Deletion URL for Play: privacy policy page.
+- [x] Terms of Service page.
 - [ ] If adding payments later: comply with Play billing policy.
 
 ## 3. Android release build
 
-- [ ] Generate upload keystore:
+- [x] Generate upload keystore:
       `keytool -genkey -v -keystore ~/settleup-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
-- [ ] Create `android/key.properties` (gitignored — verify it's in `.gitignore`):
+- [x] Create `android/key.properties` (gitignored — verify it's in `.gitignore`):
       ```
       storePassword=...
       keyPassword=...
