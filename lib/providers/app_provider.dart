@@ -242,6 +242,7 @@ class AppProvider extends ChangeNotifier {
     try {
       _currentUser = await _authService.ensureAppUser();
       debugPrint('[AppProvider] ensured AppUser: ${_currentUser?.id}');
+      await _claimMyGhosts();
       // Sync default currency from user profile on first load.
       if (_currentUser != null) {
         _defaultCurrency = _currentUser!.defaultCurrency;
@@ -260,6 +261,19 @@ class AppProvider extends ChangeNotifier {
       _appState = AppState.unauthenticated;
     }
     notifyListeners();
+  }
+
+  /// Marks ghosts created for my verified email as mine. Group members then
+  /// hand their data over the next time they open the app.
+  Future<void> _claimMyGhosts() async {
+    final me = _currentUser;
+    if (me == null || me.email.isEmpty) return;
+    try {
+      final n = await _firestoreService.ghostClaims.claimForMe(uid: me.id, email: me.email);
+      if (n > 0) debugPrint('[AppProvider] claimed $n ghost(s)');
+    } catch (e) {
+      debugPrint('[AppProvider] claim failed: $e'); // retried next launch
+    }
   }
 
   Future<void> _cancelSubscriptions() async {
@@ -320,7 +334,25 @@ class AppProvider extends ChangeNotifier {
         ? const <GhostUser>[]
         : await _firestoreService.ghosts.getGhostsByIds(missing);
     final foundGhost = {for (final g in ghosts) g.id: GhostParticipant(g)};
+    _handOverClaimed(ghosts);
     return {...foundReal, ...foundGhost};
+  }
+
+  /// Ghost ids already swapped for their real user this session.
+  final Set<String> _handedOver = {};
+
+  /// A ghost someone has claimed still sits in groups/expenses we can see;
+  /// swap in the real uid so they get access (see GhostClaimService).
+  void _handOverClaimed(Iterable<GhostUser> ghosts) {
+    final me = _currentUser?.id;
+    if (me == null) return;
+    for (final g in ghosts) {
+      final realUid = g.claimedByUid;
+      if (realUid == null || realUid == me || !_handedOver.add(g.id)) continue;
+      _firestoreService.ghostClaims
+          .handOver(myUid: me, ghostId: g.id, realUid: realUid)
+          .catchError((Object e) => debugPrint('[AppProvider] hand-over ${g.id}: $e'));
+    }
   }
 
   /// Insert/replace a participant in the local cache without a Firestore
@@ -370,6 +402,7 @@ class AppProvider extends ChangeNotifier {
         _firestoreService.ghosts.ghostsCreatedBy(_currentUser!.id).listen(
       (ghosts) {
         _myGhosts = ghosts;
+        _handOverClaimed(ghosts);
         // Seed the participant cache so userById resolves names for ghosts
         // even when they have no balance yet.
         final additions = {

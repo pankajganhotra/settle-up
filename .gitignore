@@ -102,3 +102,6 @@ logs/
 *.swp
 *.bak
 *.tmp
+
+# Firestore rules tests
+test/firestore_rules/node_modules/

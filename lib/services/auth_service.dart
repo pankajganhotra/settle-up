@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../models/models.dart';
 import '../utils/email.dart';
@@ -103,12 +102,14 @@ class AuthService {
     await _auth.signOut();
   }
 
-  /// Deletes the Firebase Auth account. The `onAuthUserDeleted` Cloud Function
-  /// removes the `users/{uid}` profile. Throws [FirebaseAuthException] with
-  /// code `requires-recent-login` if the session is too old.
+  /// Deletes the profile, then the Firebase Auth account. (No Cloud Functions
+  /// on the Spark plan, so the app removes `users/{uid}` itself.) Throws
+  /// [FirebaseAuthException] `requires-recent-login` if the session is too
+  /// old; the profile is recreated on next sign-in in that case.
   Future<void> deleteAccount() async {
     final user = _auth.currentUser;
     if (user == null) return;
+    await _db.collection('users').doc(user.uid).delete();
     await user.delete();
     _pendingName = null;
   }
@@ -142,8 +143,7 @@ class AuthService {
     return AppUser.fromMap(doc.id, doc.data()!);
   }
 
-  /// Reads the current verified user's profile, creating it on first sign-in,
-  /// then asks the server to swap in any ghosts created for their email.
+  /// Reads the current verified user's profile, creating it on first sign-in.
   Future<AppUser> ensureAppUser() async {
     final user = _auth.currentUser;
     if (user == null) {
@@ -151,19 +151,6 @@ class AuthService {
     }
     final result = await _fetchOrCreateUser(user);
     _pendingName = null;
-    await claimGhosts();
     return result;
-  }
-
-  /// Idempotent; the function reads the verified email from Firebase Auth,
-  /// never from the client. Failures are non-fatal (next launch retries).
-  Future<int> claimGhosts() async {
-    try {
-      final res = await FirebaseFunctions.instance.httpsCallable('claimGhosts').call();
-      return (res.data as Map?)?['claimed'] as int? ?? 0;
-    } catch (e) {
-      debugPrint('claimGhosts failed: $e');
-      return 0;
-    }
   }
 }

@@ -4,6 +4,11 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 
 /**
+ * NOT DEPLOYED: the Firebase project is on the free Spark plan, which has no
+ * Cloud Functions. The app does the claim and hand-over itself
+ * (lib/services/ghost_claim_service.dart, guarded by firestore.rules). If the
+ * project moves to Blaze, deploy this and drop the client hand-over.
+ *
  * Ghosts are placeholders an inviter creates for someone's email before that
  * person has an account. When a user signs in with that email (Google, or
  * email + password after verification), every reference to the ghost is
