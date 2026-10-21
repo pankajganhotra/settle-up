@@ -3,7 +3,7 @@ import * as functionsV1 from "firebase-functions/v1";
 import { logger } from "firebase-functions";
 
 /**
- * Removes a user's profile (name, phone, photo, FCM tokens) when their Auth
+ * Removes a user's profile (name, email, photo, FCM tokens) when their Auth
  * account is deleted from Settings → Delete Account. Client rules block
  * `users/{uid}` deletes, so cleanup runs here with the admin SDK.
  *

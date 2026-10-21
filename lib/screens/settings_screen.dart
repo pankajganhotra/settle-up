@@ -68,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  user?.e164 ?? '',
+                                  user?.email ?? '',
                                   style: AppTheme.bodyMedium,
                                 ),
                               ],
@@ -292,7 +292,7 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: AppTheme.surface,
         title: Text('Delete account?', style: AppTheme.headingMedium),
         content: Text(
-            'Your profile, name and phone number will be permanently '
+            'Your profile, name and email will be permanently '
             'deleted. Expenses you shared with others stay in their '
             'groups so their balances remain correct. This cannot be undone.',
             style: AppTheme.bodyMedium),

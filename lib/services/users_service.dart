@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
+import '../utils/email.dart';
 
 /// Reads & writes for real users only. Ghosts live in their own collection;
 /// see [GhostUsersService].
@@ -15,16 +16,10 @@ class UsersService {
     return AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>);
   }
 
-  /// Search real users by phone. Used by add-friend / add-member flows.
-  /// [countryCode] is the dial prefix including '+' (e.g. '+91');
-  /// [phoneNumber] is national digits only.
-  Future<List<AppUser>> searchUsersByPhone({
-    required String countryCode,
-    required String phoneNumber,
-  }) async {
+  /// Find a real user by exact email. Used by add-friend / add-member flows.
+  Future<List<AppUser>> searchUsersByEmail(String email) async {
     final snap = await _users
-        .where('countryCode', isEqualTo: countryCode)
-        .where('phoneNumber', isEqualTo: phoneNumber)
+        .where('email', isEqualTo: normalizeEmail(email))
         .limit(5)
         .get();
     return snap.docs

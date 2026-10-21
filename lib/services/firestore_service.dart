@@ -21,14 +21,8 @@ class FirestoreService {
 
   // ── Users ────────────────────────────────────────────────
   Future<AppUser?> getUser(String userId) => users.getUser(userId);
-  Future<List<AppUser>> searchUsersByPhone({
-    required String countryCode,
-    required String phoneNumber,
-  }) =>
-      users.searchUsersByPhone(
-        countryCode: countryCode,
-        phoneNumber: phoneNumber,
-      );
+  Future<List<AppUser>> searchUsersByEmail(String email) =>
+      users.searchUsersByEmail(email);
   Future<List<AppUser>> getUsersByIds(List<String> ids) =>
       users.getUsersByIds(ids);
 

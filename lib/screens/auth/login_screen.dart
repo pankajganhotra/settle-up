@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
-import '../../utils/country_codes.dart';
+import '../../utils/email.dart';
 import '../../widgets/common_widgets.dart';
-import '../../widgets/country_code_picker.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,80 +12,69 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-enum _Step { phone, code }
-
 class _LoginScreenState extends State<LoginScreen> {
-  _Step _step = _Step.phone;
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
 
-  final _phoneFormKey = GlobalKey<FormState>();
-  final _codeFormKey = GlobalKey<FormState>();
-
-  final _nameCtrl  = TextEditingController();
-  final _phoneCtrl = TextEditingController();
-  final _codeCtrl  = TextEditingController();
-  String _dialCode = kDefaultDialCode;
-
-  String _submittedPhone = '';
+  /// false = sign in, true = create account.
+  bool _creating = false;
 
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _phoneCtrl.dispose();
-    _codeCtrl.dispose();
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
-    if (!_phoneFormKey.currentState!.validate()) return;
+  Future<void> _google() async {
     final provider = context.read<AppProvider>();
-    final e164 = e164Of(_dialCode, _phoneCtrl.text);
-    final ok = await provider.sendOtp(e164);
+    await provider.signInWithGoogle();
     if (!mounted) return;
-    if (ok) {
-      setState(() {
-        _submittedPhone = e164;
-        _step = _Step.code;
-      });
-    } else if (provider.error != null) {
-      _showError(provider.error!);
-      provider.clearError();
-    }
+    _reportError(provider);
   }
 
-  Future<void> _verifyCode() async {
-    if (!_codeFormKey.currentState!.validate()) return;
+  Future<void> _submitEmail() async {
+    if (!_formKey.currentState!.validate()) return;
     final provider = context.read<AppProvider>();
-    final ok = await provider.verifyOtp(
-      _codeCtrl.text.trim(),
-      name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
-    );
-    if (!mounted) return;
-    if (!ok && provider.error != null) {
-      _showError(provider.error!);
-      provider.clearError();
-    }
-  }
-
-  Future<void> _resendCode() async {
-    final provider = context.read<AppProvider>();
-    final ok = await provider.sendOtp(_submittedPhone);
-    if (!mounted) return;
-    if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Code resent', style: AppTheme.bodyMedium),
-          backgroundColor: AppTheme.surface,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
+    if (_creating) {
+      await provider.signUpWithEmail(
+        name: _nameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
       );
-    } else if (provider.error != null) {
-      _showError(provider.error!);
-      provider.clearError();
+    } else {
+      await provider.signInWithEmail(email: _emailCtrl.text, password: _passwordCtrl.text);
+    }
+    if (!mounted) return;
+    _reportError(provider);
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _emailCtrl.text;
+    if (!isValidEmail(email)) {
+      _snack('Enter your email above first.');
+      return;
+    }
+    final provider = context.read<AppProvider>();
+    final ok = await provider.sendPasswordReset(email);
+    if (!mounted) return;
+    if (ok) {
+      _snack('Password reset link sent to ${normalizeEmail(email)}');
+    } else {
+      _reportError(provider);
     }
   }
 
-  void _showError(String msg) {
+  void _reportError(AppProvider provider) {
+    if (provider.error == null) return;
+    _snack(provider.error!);
+    provider.clearError();
+  }
+
+  void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg, style: AppTheme.bodyMedium),
@@ -101,145 +88,98 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
+    final linkStyle = AppTheme.bodyMedium.copyWith(
+      color: AppTheme.textPrimary,
+      fontWeight: FontWeight.w600,
+    );
 
     return Scaffold(
       backgroundColor: AppTheme.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 40),
-              Text('SettleUp',
-                  style: AppTheme.headingLarge.copyWith(fontSize: 36)),
-              const SizedBox(height: 8),
-              Text(
-                _step == _Step.phone
-                    ? 'Sign in with your phone number'
-                    : 'Enter the 6-digit code we sent to $_submittedPhone',
-                style: AppTheme.bodyMedium,
-              ),
-              const SizedBox(height: 48),
-              if (_step == _Step.phone)
-                _buildPhoneForm(provider)
-              else
-                _buildCodeForm(provider),
-            ],
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
+                Text('SettleUp', style: AppTheme.headingLarge.copyWith(fontSize: 36)),
+                const SizedBox(height: 8),
+                Text('Split expenses and settle up with friends', style: AppTheme.bodyMedium),
+                const SizedBox(height: 40),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: provider.isLoading ? null : _google,
+                    icon: Text('G',
+                        style: AppTheme.bodyLarge.copyWith(fontWeight: FontWeight.w800, color: AppTheme.accent)),
+                    label: const Text('Continue with Google'),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(children: [
+                  const Expanded(child: Divider(color: AppTheme.divider)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('or use email', style: AppTheme.labelSmall),
+                  ),
+                  const Expanded(child: Divider(color: AppTheme.divider)),
+                ]),
+                const SizedBox(height: 28),
+                if (_creating) ...[
+                  AppTextField(
+                    hint: 'Your name',
+                    controller: _nameCtrl,
+                    keyboardType: TextInputType.name,
+                    validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your name' : null,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                AppTextField(
+                  hint: 'Email',
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) => isValidEmail(v ?? '') ? null : 'Enter a valid email',
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  hint: 'Password',
+                  controller: _passwordCtrl,
+                  obscure: true,
+                  validator: (v) => (v ?? '').length < 6 ? 'At least 6 characters' : null,
+                ),
+                if (!_creating)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: provider.isLoading ? null : _forgotPassword,
+                      child: Text('Forgot password?', style: AppTheme.labelSmall),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                PrimaryButton(
+                  label: _creating ? 'Create account' : 'Sign in',
+                  onTap: _submitEmail,
+                  loading: provider.isLoading,
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: GestureDetector(
+                    onTap: provider.isLoading ? null : () => setState(() => _creating = !_creating),
+                    child: Text(
+                      _creating ? 'Have an account? Sign in' : 'New here? Create an account',
+                      style: linkStyle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPhoneForm(AppProvider provider) {
-    return Form(
-      key: _phoneFormKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppTextField(
-            hint: 'Your name (new users)',
-            controller: _nameCtrl,
-            keyboardType: TextInputType.name,
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CountryCodePicker(
-                dialCode: _dialCode,
-                onChanged: (v) => setState(() => _dialCode = v),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: AppTextField(
-                  hint: '415 555 0123',
-                  controller: _phoneCtrl,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
-                  ],
-                  validator: (v) {
-                    final digits = digitsOnly(v ?? '');
-                    if (digits.length < 6) {
-                      return 'Enter your phone number';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 28),
-          PrimaryButton(
-            label: 'Send code',
-            onTap: _sendCode,
-            loading: provider.isLoading,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCodeForm(AppProvider provider) {
-    return Form(
-      key: _codeFormKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppTextField(
-            hint: '6-digit code',
-            controller: _codeCtrl,
-            keyboardType: TextInputType.number,
-            validator: (v) {
-              final s = v?.trim() ?? '';
-              if (s.length != 6 || int.tryParse(s) == null) {
-                return 'Enter the 6-digit code';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 28),
-          PrimaryButton(
-            label: 'Verify',
-            onTap: _verifyCode,
-            loading: provider.isLoading,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: provider.isLoading
-                    ? null
-                    : () {
-                        setState(() {
-                          _step = _Step.phone;
-                          _codeCtrl.clear();
-                        });
-                      },
-                child: Text(
-                  'Change number',
-                  style: AppTheme.bodyMedium.copyWith(
-                    color: AppTheme.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: provider.isLoading ? null : _resendCode,
-                child: Text(
-                  'Resend code',
-                  style: AppTheme.bodyMedium.copyWith(
-                    color: AppTheme.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

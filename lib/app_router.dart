@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'theme.dart';
 import 'providers/app_provider.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/verify_email_screen.dart';
 import 'screens/shell_screen.dart';
 
 class AppRouter extends StatelessWidget {
@@ -17,6 +18,7 @@ class AppRouter extends StatelessWidget {
       child: switch (state) {
         AppState.loading        => const SplashScreen(),
         AppState.unauthenticated => const LoginScreen(),
+        AppState.needsVerification => const VerifyEmailScreen(),
         AppState.authenticated  => const ShellScreen(),
       },
     );

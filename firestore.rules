@@ -3,7 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Helpers ─────────────────────────────────────────────
-    function signedIn() { return request.auth != null; }
+    // Sign-in is Google or email + password, and email accounts must verify
+    // first. Every rule below therefore sees a verified email.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function memberOf(memberIds) { return signedIn() && request.auth.uid in memberIds; }
     function existingMember() { return memberOf(resource.data.memberIds); }
@@ -20,8 +25,12 @@ service cloud.firestore {
     // ── Users (real, signed-in only) ────────────────────────
     match /users/{userId} {
       allow read:   if signedIn();
-      allow create: if isMe(userId);
-      allow update: if isMe(userId);
+      // The profile email must be the verified Auth email, so nobody can
+      // pose as someone else (ghost claims and people-search key on it).
+      allow create: if isMe(userId)
+                    && request.resource.data.email == myEmail();
+      allow update: if isMe(userId)
+                    && request.resource.data.email == resource.data.email;
       // Delete blocked from clients (Cloud Functions only).
       allow delete: if false;
     }
@@ -30,11 +39,16 @@ service cloud.firestore {
     match /ghosts/{ghostId} {
       allow read:   if signedIn();
       allow create: if signedIn()
-                    && request.auth.uid == request.resource.data.createdByUid;
-      // Owner of a ghost can update its name/phone. The claim-and-purge flow
-      // runs through Cloud Functions (admin SDK), which bypasses these rules.
+                    && request.auth.uid == request.resource.data.createdByUid
+                    && request.resource.data.email is string
+                    && !('claimedByUid' in request.resource.data);
+      // Owner of a ghost can rename it. Email and claim state are fixed; the
+      // claim flow runs through Cloud Functions (admin SDK), bypassing rules.
       allow update: if signedIn()
-                    && resource.data.createdByUid == request.auth.uid;
+                    && resource.data.createdByUid == request.auth.uid
+                    && request.resource.data.email == resource.data.email
+                    && request.resource.data.get('claimedByUid', null)
+                         == resource.data.get('claimedByUid', null);
       allow delete: if false;
     }
 
