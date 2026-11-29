@@ -1,0 +1,28 @@
+# Signed AAB on every v* tag (or manual run), via apps-infra's reusable pipeline.
+# Upload to Play is off until: gh variable set PLAY_UPLOAD --body true --repo pankajganhotra/settle-up
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      track:
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      notes:
+        type: string
+        default: ""
+
+jobs:
+  android:
+    uses: pankajganhotra/apps-infra/.github/workflows/android-release.yml@tvca-22-new-upload-keys  # switch to @main once merged
+    with:
+      package-name: com.settle.up
+      framework: flutter
+      track: ${{ inputs.track || 'internal' }}
+      release-notes: ${{ inputs.notes || github.ref_name }}
+      version-code-offset: 10   # Play already has build 6
+      upload: ${{ vars.PLAY_UPLOAD == 'true' }}
+    secrets: inherit
