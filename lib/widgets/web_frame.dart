@@ -10,11 +10,19 @@ class WebFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!kIsWeb) return child;
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: const Color(0xFF0A0C10),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: child,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: const BoxDecoration(
+              border: Border.symmetric(
+                vertical: BorderSide(color: Color(0xFF1E222B)),
+              ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );
