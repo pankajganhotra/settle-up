@@ -4,6 +4,7 @@ import '../theme.dart';
 
 class AppTextField extends StatelessWidget {
   final String hint;
+  final String? label;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final bool obscure;
@@ -14,6 +15,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
     required this.hint,
+    this.label,
     this.controller,
     this.keyboardType,
     this.obscure = false,
@@ -32,7 +34,10 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
+        labelText: label,
         hintText: hint,
+        // Hint needs >=4.5:1 on the field fill (theme textMuted is ~3.5:1).
+        hintStyle: AppTheme.bodyMedium.copyWith(color: const Color(0xFF9099A8)),
         prefixIcon: prefix,
       ),
     );
