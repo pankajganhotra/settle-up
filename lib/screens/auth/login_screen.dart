@@ -102,15 +102,24 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
 
-    return Scaffold(
+    // The sign-in screen is always dark; use dark input fields so they match
+    // instead of rendering light inputs on a dark page.
+    return Theme(
+      data: Theme.of(context).copyWith(
+        inputDecorationTheme: AppTheme.dark.inputDecorationTheme,
+      ),
+      child: Scaffold(
       backgroundColor: AppTheme.bg,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+            child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 40),
               Text('SettleUp',
                   style: AppTheme.headingLarge.copyWith(fontSize: 36)),
               const SizedBox(height: 8),
@@ -127,7 +136,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 _buildCodeForm(provider),
             ],
           ),
+          ),
         ),
+        ),
+      ),
       ),
     );
   }
@@ -139,7 +151,8 @@ class _LoginScreenState extends State<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppTextField(
-            hint: 'Your name (new users)',
+            label: 'Your name (new users)',
+            hint: 'e.g. Alex',
             controller: _nameCtrl,
             keyboardType: TextInputType.name,
           ),
@@ -154,6 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: AppTextField(
+                  label: 'Phone number',
                   hint: '415 555 0123',
                   controller: _phoneCtrl,
                   keyboardType: TextInputType.phone,
@@ -189,7 +203,8 @@ class _LoginScreenState extends State<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppTextField(
-            hint: '6-digit code',
+            label: '6-digit code',
+            hint: '123456',
             controller: _codeCtrl,
             keyboardType: TextInputType.number,
             validator: (v) {
