@@ -83,7 +83,7 @@ android/google-services.json
 ios/Runner/GoogleService-Info.plist
 ios/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
-lib/firebase_options.dart
+# lib/firebase_options.dart is public web config and is committed
 .env
 .env.*
 
