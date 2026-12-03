@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
+import '../utils/email.dart';
 
 /// Reads & writes for ghost users (placeholder participants who haven't
 /// signed up yet). Stored in the `ghosts/` collection — kept separate from
@@ -44,20 +45,19 @@ class GhostUsersService {
             .toList());
   }
 
-  /// Create a ghost owned by [createdByUid]. The Cloud Function rewrites
-  /// references to the ghost when a real user signs up with the same phone.
+  /// Create a ghost owned by [createdByUid]. When someone signs in with the
+  /// same verified [email], the claim Cloud Function swaps the ghost for them.
+  /// An empty [email] makes a name-only placeholder that is never auto-claimed.
   Future<GhostUser> createGhost({
     required String name,
-    required String countryCode,
-    required String phoneNumber,
+    required String email,
     required String createdByUid,
   }) async {
     final id = _uuid.v4();
     final ghost = GhostUser(
       id: id,
       name: name,
-      countryCode: countryCode,
-      phoneNumber: phoneNumber.trim(),
+      email: normalizeEmail(email),
       createdAt: DateTime.now(),
       createdByUid: createdByUid,
     );

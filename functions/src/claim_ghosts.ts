@@ -4,228 +4,141 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 
 /**
- * Rewrites every reference to a ghost user when the real user with the same
- * phone number signs up. Triggered on `users/{uid}` create — the auth flow
- * writes the AppUser doc immediately after sign-in.
+ * NOT DEPLOYED: the Firebase project is on the free Spark plan, which has no
+ * Cloud Functions. The app does the claim and hand-over itself
+ * (lib/services/ghost_claim_service.dart, guarded by firestore.rules). If the
+ * project moves to Blaze, deploy this and drop the client hand-over.
+ *
+ * Ghosts are placeholders an inviter creates for someone's email before that
+ * person has an account. When a user signs in with that email (Google, or
+ * email + password after verification), every reference to the ghost is
+ * rewritten to the real uid and the ghost is deleted.
+ *
+ * The email is always read from Firebase Auth and must be verified. Never
+ * trust the email on the client-written users doc.
  */
+
+/** Runs once when the profile doc is first written after sign-in. */
 export const onUserCreatedClaimGhosts = onDocumentCreated(
   "users/{uid}",
   async (event) => {
-    const snap = event.data;
-    if (!snap) return;
-    const newUser = snap.data();
-    if (!newUser) return;
-    // Trigger fires on real-user creation only; ghosts live in /ghosts/.
-    const countryCode = (newUser.countryCode as string | undefined)?.trim();
-    const phone = (newUser.phoneNumber as string | undefined)?.trim();
-    if (!countryCode || !phone) return;
-    const newUid = event.params.uid;
-    const actorName = (newUser.name as string | undefined) ?? "User";
-    await runClaim(newUid, countryCode, phone, actorName);
+    const uid = event.params.uid;
+    const email = await verifiedEmail(uid);
+    if (!email) return;
+    const name = (event.data?.data()?.name as string | undefined) ?? "User";
+    await runClaim(uid, email, name);
   }
 );
 
 /**
- * Manual rerun — useful if a user signs up before their AppUser doc is written
- * (rare race) or for an admin tool. Caller must be authenticated; only claims
- * ghosts whose phone matches the caller.
+ * Called by the app on every sign-in, so a user who verified their email after
+ * the profile was created still gets their ghosts. Idempotent.
  */
-export const claimGhostsByPhone = onCall(async (req) => {
+export const claimGhosts = onCall(async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in required.");
-  const userDoc = await admin.firestore().doc(`users/${uid}`).get();
-  const userData = userDoc.data();
-  const countryCode = (userData?.countryCode as string | undefined)?.trim();
-  const phone = (userData?.phoneNumber as string | undefined)?.trim();
-  if (!countryCode || !phone) {
-    throw new HttpsError("failed-precondition", "No phone on profile.");
+  const email = await verifiedEmail(uid);
+  if (!email) {
+    throw new HttpsError("failed-precondition", "Verify your email first.");
   }
-  const actorName = (userData?.name as string | undefined) ?? "User";
-  const result = await runClaim(uid, countryCode, phone, actorName);
-  return result;
+  const userDoc = await admin.firestore().doc(`users/${uid}`).get();
+  const name = (userDoc.data()?.name as string | undefined) ?? "User";
+  return runClaim(uid, email, name);
 });
 
-async function runClaim(
-  newUid: string,
-  countryCode: string,
-  phone: string,
-  actorName: string
-) {
-  const db = admin.firestore();
-
-  const ghostSnap = await db
-    .collection("ghosts")
-    .where("countryCode", "==", countryCode)
-    .where("phoneNumber", "==", phone)
-    .get();
-
-  if (ghostSnap.empty) {
-    logger.info(`[claimGhosts] no ghosts for phone=${phone}`);
-    return { rewrites: 0, ghosts: 0 };
+async function verifiedEmail(uid: string): Promise<string | null> {
+  try {
+    const user = await admin.auth().getUser(uid);
+    if (!user.email || !user.emailVerified) return null;
+    return user.email.trim().toLowerCase();
+  } catch (e) {
+    logger.warn(`[claimGhosts] no auth user ${uid}`, e);
+    return null;
   }
+}
+
+type Share = { userId: string; amount: number };
+
+async function runClaim(newUid: string, email: string, actorName: string) {
+  const db = admin.firestore();
+  const ghostSnap = await db.collection("ghosts").where("email", "==", email).get();
+  const ghosts = ghostSnap.docs.filter((g) => g.id !== newUid && !g.data().claimedByUid);
+  if (ghosts.length === 0) return { claimed: 0, rewrites: 0 };
 
   let rewrites = 0;
-  let ghostCount = 0;
-
-  for (const ghostDoc of ghostSnap.docs) {
+  for (const ghostDoc of ghosts) {
     const ghostUid = ghostDoc.id;
-    if (ghostUid === newUid) continue;
-    ghostCount += 1;
-    const affectedGroupIds = new Set<string>();
+    const swap = (id: string) => (id === ghostUid ? newUid : id);
+    const swapIds = (ids: unknown) =>
+      Array.from(new Set(((ids as string[] | undefined) ?? []).map(swap)));
+    const swapShares = (shares: unknown) =>
+      ((shares as Share[] | undefined) ?? []).map((s) => ({ ...s, userId: swap(s.userId) }));
 
-    // ── Groups: replace ghostUid in memberIds ─────────────────────
-    const groupsSnap = await db
-      .collection("groups")
-      .where("memberIds", "array-contains", ghostUid)
-      .get();
-    for (const g of groupsSnap.docs) {
-      affectedGroupIds.add(g.id);
-      await db.runTransaction(async (tx) => {
-        const fresh = await tx.get(g.ref);
-        const data = fresh.data();
-        if (!data) return;
-        const memberIds: string[] = data.memberIds ?? [];
-        const next = Array.from(
-          new Set(memberIds.map((m) => (m === ghostUid ? newUid : m)))
-        );
-        tx.update(g.ref, { memberIds: next });
-      });
-      rewrites += 1;
-    }
-
-    // ── Expenses: rewrite participantIds + splits[].userId + paidByShares[].userId + paidByIds
-    const expSnap = await db
-      .collection("expenses")
-      .where("participantIds", "array-contains", ghostUid)
-      .get();
-    for (const e of expSnap.docs) {
-      await db.runTransaction(async (tx) => {
-        const fresh = await tx.get(e.ref);
-        const data = fresh.data();
-        if (!data) return;
-        const newParticipants: string[] = Array.from(
-          new Set(
-            (data.participantIds as string[]).map((p) =>
-              p === ghostUid ? newUid : p
-            )
-          )
-        );
-        const newSplits = (data.splits as Array<{ userId: string; amount: number }>).map(
-          (s) => ({ ...s, userId: s.userId === ghostUid ? newUid : s.userId })
-        );
-        const newPaidByShares = (
-          data.paidByShares as Array<{ userId: string; amount: number }>
-        ).map((s) => ({
-          ...s,
-          userId: s.userId === ghostUid ? newUid : s.userId,
-        }));
-        const newPaidByIds: string[] = Array.from(
-          new Set(newPaidByShares.map((s) => s.userId))
-        );
-        tx.update(e.ref, {
-          participantIds: newParticipants,
-          splits: newSplits,
-          paidByShares: newPaidByShares,
-          paidByIds: newPaidByIds,
+    /** Rewrites every doc in [collection] whose [field] array contains the ghost. */
+    const rewrite = async (
+      collection: string,
+      field: string,
+      patch: (data: admin.firestore.DocumentData) => admin.firestore.DocumentData
+    ) => {
+      const snap = await db.collection(collection).where(field, "array-contains", ghostUid).get();
+      for (const doc of snap.docs) {
+        await db.runTransaction(async (tx) => {
+          const data = (await tx.get(doc.ref)).data();
+          if (data) tx.update(doc.ref, patch(data));
         });
-      });
-      rewrites += 1;
-    }
+        rewrites += 1;
+      }
+      return snap.docs.map((d) => d.id);
+    };
 
-    // ── Recurring templates ──────────────────────────────────────
-    const recSnap = await db
-      .collection("recurringTemplates")
-      .where("participantIds", "array-contains", ghostUid)
-      .get();
-    for (const r of recSnap.docs) {
-      await db.runTransaction(async (tx) => {
-        const fresh = await tx.get(r.ref);
-        const data = fresh.data();
-        if (!data) return;
-        const newParticipants: string[] = Array.from(
-          new Set(
-            (data.participantIds as string[]).map((p) =>
-              p === ghostUid ? newUid : p
-            )
-          )
-        );
-        const newSplits = (data.splits as Array<{ userId: string; amount: number }>).map(
-          (s) => ({ ...s, userId: s.userId === ghostUid ? newUid : s.userId })
-        );
-        tx.update(r.ref, { participantIds: newParticipants, splits: newSplits });
-      });
-      rewrites += 1;
-    }
+    const groupIds = await rewrite("groups", "memberIds", (d) => ({
+      memberIds: swapIds(d.memberIds),
+    }));
 
-    // ── Activity log ─────────────────────────────────────────────
-    const actSnap = await db
-      .collection("activity")
-      .where("participantIds", "array-contains", ghostUid)
-      .get();
-    for (const a of actSnap.docs) {
-      await db.runTransaction(async (tx) => {
-        const fresh = await tx.get(a.ref);
-        const data = fresh.data();
-        if (!data) return;
-        const newParticipants: string[] = Array.from(
-          new Set(
-            (data.participantIds as string[]).map((p) =>
-              p === ghostUid ? newUid : p
-            )
-          )
-        );
-        tx.update(a.ref, { participantIds: newParticipants });
-      });
-      rewrites += 1;
-    }
-
-    // ── Settlements: extremely rare — ghosts can't be from/to, but rewrite
-    //   participantIds defensively in case future code changes that.
-    const stlSnap = await db
-      .collection("settlements")
-      .where("participantIds", "array-contains", ghostUid)
-      .get();
-    for (const s of stlSnap.docs) {
-      await s.ref.update({
-        participantIds: admin.firestore.FieldValue.arrayRemove(ghostUid),
-      });
-      await s.ref.update({
-        participantIds: admin.firestore.FieldValue.arrayUnion(newUid),
-      });
-      rewrites += 1;
-    }
-
-    // ── Mark ghost claimed; schedule TTL purge (+24h). ───────────
-    const purgeAt = admin.firestore.Timestamp.fromMillis(
-      Date.now() + 24 * 60 * 60 * 1000
-    );
-    await ghostDoc.ref.update({
-      claimedByUid: newUid,
-      purgeAt,
+    await rewrite("expenses", "participantIds", (d) => {
+      const paidByShares = swapShares(d.paidByShares);
+      return {
+        participantIds: swapIds(d.participantIds),
+        splits: swapShares(d.splits),
+        paidByShares,
+        paidByIds: Array.from(new Set(paidByShares.map((s) => s.userId))),
+      };
     });
 
-    // ── Activity event per affected group ────────────────────────
-    for (const groupId of affectedGroupIds) {
-      const eventId = db.collection("activity").doc().id;
-      await db.collection("activity").doc(eventId).set({
+    await rewrite("recurringTemplates", "participantIds", (d) => ({
+      participantIds: swapIds(d.participantIds),
+      splits: swapShares(d.splits),
+    }));
+
+    // Payments recorded to or from the ghost must follow them too, or
+    // balances stop netting once the ghost id disappears.
+    await rewrite("settlements", "participantIds", (d) => ({
+      participantIds: swapIds(d.participantIds),
+      fromUserId: swap(d.fromUserId),
+      toUserId: swap(d.toUserId),
+    }));
+
+    await rewrite("activity", "participantIds", (d) => ({
+      participantIds: swapIds(d.participantIds),
+    }));
+
+    // Nothing references the ghost any more.
+    await ghostDoc.ref.delete();
+
+    for (const groupId of groupIds) {
+      const group = await db.doc(`groups/${groupId}`).get();
+      await db.collection("activity").add({
         type: "ghost.claimed",
         actorUid: newUid,
         actorName,
         groupId,
-        participantIds: await groupMemberIds(groupId),
+        participantIds: (group.data()?.memberIds as string[] | undefined) ?? [],
         payload: { ghostUid, claimedByUid: newUid },
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     }
   }
 
-  logger.info(
-    `[claimGhosts] phone=${countryCode}${phone} ghosts=${ghostCount} rewrites=${rewrites}`
-  );
-  return { rewrites, ghosts: ghostCount };
-
-  async function groupMemberIds(groupId: string): Promise<string[]> {
-    const g = await db.doc(`groups/${groupId}`).get();
-    return (g.data()?.memberIds as string[] | undefined) ?? [];
-  }
+  logger.info(`[claimGhosts] uid=${newUid} ghosts=${ghosts.length} rewrites=${rewrites}`);
+  return { claimed: ghosts.length, rewrites };
 }

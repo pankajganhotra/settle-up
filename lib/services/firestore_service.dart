@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
 import 'balances_service.dart';
 import 'expenses_service.dart';
+import 'ghost_claim_service.dart';
 import 'ghost_users_service.dart';
 import 'groups_service.dart';
 import 'settlements_service.dart';
@@ -14,6 +15,7 @@ class FirestoreService {
 
   late final UsersService users = UsersService(_db);
   late final GhostUsersService ghosts = GhostUsersService(_db);
+  late final GhostClaimService ghostClaims = GhostClaimService(_db);
   late final GroupsService groups = GroupsService(_db);
   late final ExpensesService expenses = ExpensesService(_db);
   late final SettlementsService settlements = SettlementsService(_db);
@@ -21,14 +23,8 @@ class FirestoreService {
 
   // ── Users ────────────────────────────────────────────────
   Future<AppUser?> getUser(String userId) => users.getUser(userId);
-  Future<List<AppUser>> searchUsersByPhone({
-    required String countryCode,
-    required String phoneNumber,
-  }) =>
-      users.searchUsersByPhone(
-        countryCode: countryCode,
-        phoneNumber: phoneNumber,
-      );
+  Future<List<AppUser>> searchUsersByEmail(String email) =>
+      users.searchUsersByEmail(email);
   Future<List<AppUser>> getUsersByIds(List<String> ids) =>
       users.getUsersByIds(ids);
 

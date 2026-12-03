@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centres the app in a phone-width column on wide web screens.
 class WebFrame extends StatelessWidget {

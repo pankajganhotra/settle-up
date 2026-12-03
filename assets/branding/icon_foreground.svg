@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Adaptive icon foreground: mark scaled into the 66% safe zone -->
+  <g transform="translate(512 512) scale(0.62) translate(-512 -512)">
+    <path d="M488 232 A280 280 0 0 0 488 792 Z" fill="#7C9EFF" transform="translate(-14 -36)"/>
+    <path d="M536 232 A280 280 0 0 1 536 792 Z" fill="#7EE2A8" transform="translate(14 36)"/>
+  </g>
+</svg>

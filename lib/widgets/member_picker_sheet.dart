@@ -1,20 +1,18 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../theme.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
-import '../utils/country_codes.dart';
+import '../utils/email.dart';
 import 'app_text_field.dart';
 import 'avatar.dart';
 import 'bottom_sheet_scaffold.dart';
-import 'country_code_picker.dart';
 import 'ghost_badge.dart';
 import 'primary_button.dart';
 
-/// Phone-number-driven member picker. Searches existing real users by phone;
-/// if none match, lets the inviter create a ghost placeholder. Resolves with
+/// Email-driven member picker. Searches existing real users by email;
+/// if none match, lets the inviter create a ghost placeholder for that email. Resolves with
 /// the picked [Participant] — either a real user or a newly-created ghost —
 /// or null on cancel.
 ///
@@ -35,14 +33,13 @@ class MemberPickerSheet extends StatefulWidget {
 }
 
 class _MemberPickerSheetState extends State<MemberPickerSheet> {
-  final _phoneCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
-  String _dialCode = kDefaultDialCode;
   Timer? _debounce;
   bool _searching = false;
   bool _creating = false;
 
-  /// "<dialCode>-<digits>" key for which `_matches` is current.
+  /// Normalized email for which `_matches` is current.
   /// null = no search has completed yet.
   String? _matchedKey;
   List<AppUser> _matches = [];
@@ -50,24 +47,23 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
   @override
   void initState() {
     super.initState();
-    _phoneCtrl.addListener(_onPhoneChanged);
+    _emailCtrl.addListener(_onEmailChanged);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    _phoneCtrl.removeListener(_onPhoneChanged);
-    _phoneCtrl.dispose();
+    _emailCtrl.removeListener(_onEmailChanged);
+    _emailCtrl.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
 
-  String get _digits => digitsOnly(_phoneCtrl.text);
-  String get _liveKey => '$_dialCode-$_digits';
+  String get _email => normalizeEmail(_emailCtrl.text);
 
-  void _onPhoneChanged() {
+  void _onEmailChanged() {
     _debounce?.cancel();
-    if (_digits.length < 4) {
+    if (!isValidEmail(_email)) {
       if (_matchedKey != null || _matches.isNotEmpty) {
         setState(() {
           _matches = [];
@@ -80,19 +76,19 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
   }
 
   Future<void> _runSearch() async {
-    final digits = _digits;
-    final dial = _dialCode;
-    if (digits.isEmpty) return;
+    final email = _email;
+    if (!isValidEmail(email)) return;
     setState(() => _searching = true);
     final results = await context
         .read<AppProvider>()
         .firestoreService
         .users
-        .searchUsersByPhone(countryCode: dial, phoneNumber: digits);
+        .searchUsersByEmail(email);
     if (!mounted) return;
     setState(() {
       _searching = false;
-      _matchedKey = '$dial-$digits';
+      _matchedKey = email;
+      if (_nameCtrl.text.isEmpty) _nameCtrl.text = email.split('@').first;
       _matches = results
           .where((u) => !widget.excludeUids.contains(u.id))
           .toList();
@@ -100,12 +96,12 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
   }
 
   bool get _showGhostPanel =>
-      _matchedKey == _liveKey && _matches.isEmpty && _digits.length >= 4;
+      _matchedKey == _email && _matches.isEmpty && isValidEmail(_email);
 
   Future<void> _createGhost() async {
-    final digits = _digits;
+    final email = _email;
     final name = _nameCtrl.text.trim();
-    if (digits.isEmpty || name.isEmpty) return;
+    if (!isValidEmail(email) || name.isEmpty) return;
     final me = context.read<AppProvider>().currentUser;
     if (me == null) return;
 
@@ -116,8 +112,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
         .ghosts
         .createGhost(
           name: name,
-          countryCode: _dialCode,
-          phoneNumber: digits,
+          email: email,
           createdByUid: me.id,
         );
     if (!mounted) return;
@@ -191,29 +186,12 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
             const SizedBox(height: 14),
           ],
 
-          Text('ADD BY PHONE', style: AppTheme.sectionTitle),
+          Text('ADD BY EMAIL', style: AppTheme.sectionTitle),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              CountryCodePicker(
-                dialCode: _dialCode,
-                onChanged: (v) {
-                  setState(() => _dialCode = v);
-                  _onPhoneChanged();
-                },
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: AppTextField(
-                  hint: '415 555 0123',
-                  controller: _phoneCtrl,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
-                  ],
-                ),
-              ),
-            ],
+          AppTextField(
+            hint: 'friend@example.com',
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 4),
           SizedBox(
@@ -253,7 +231,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                               Text(u.name,
                                   style: AppTheme.bodyLarge.copyWith(fontSize: 14)),
                               const SizedBox(height: 2),
-                              Text(u.e164, style: AppTheme.labelSmall),
+                              Text(u.email, style: AppTheme.labelSmall),
                             ],
                           ),
                         ),
@@ -285,7 +263,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                   ]),
                   const SizedBox(height: 4),
                   Text(
-                    "They'll be auto-linked when they sign up with this phone.",
+                    "They'll be linked automatically when they sign in with this email.",
                     style: AppTheme.labelSmall,
                   ),
                   const SizedBox(height: 12),

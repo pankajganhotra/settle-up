@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
@@ -341,7 +341,7 @@ class _FriendDetailSheet extends StatelessWidget {
           const SizedBox(height: 12),
           Text(fb.user.name, style: AppTheme.headingMedium),
           const SizedBox(height: 4),
-          Text(fb.user.e164, style: AppTheme.bodyMedium),
+          Text(fb.user.email, style: AppTheme.bodyMedium),
           const SizedBox(height: 20),
 
           // Balance
