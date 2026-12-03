@@ -4,10 +4,11 @@ class AppUser {
   final String id;
   final String name;
 
-  /// Dial prefix including the leading '+', e.g. '+91'.
-  final String countryCode;
-
-  /// National-format digits only (no spaces, no leading '+', no country code).
+  /// Lower-cased address from Firebase Auth (always verified). Used to find
+  /// people when adding them and to claim ghosts created for this address.
+  final String email;
+  /// Optional, free text, shown on the profile. Display only: never used to
+  /// match people or claim ghosts (it is not verified).
   final String phoneNumber;
   final String? photoUrl;
   final DateTime createdAt;
@@ -25,8 +26,8 @@ class AppUser {
   const AppUser({
     required this.id,
     required this.name,
-    required this.countryCode,
-    required this.phoneNumber,
+    required this.email,
+    this.phoneNumber = '',
     this.photoUrl,
     required this.createdAt,
     this.defaultCurrency = 'INR',
@@ -34,10 +35,6 @@ class AppUser {
     this.fcmTokens = const [],
     this.notificationPrefs = defaultNotificationPrefs,
   });
-
-  /// E.164-formatted phone, e.g. '+919876543210'. Used for Firebase Auth and
-  /// any cross-collection matching (ghost claim).
-  String get e164 => '$countryCode$phoneNumber';
 
   String get initials {
     final parts = name.trim().split(' ');
@@ -51,7 +48,7 @@ class AppUser {
   factory AppUser.fromMap(String id, Map<String, dynamic> m) => AppUser(
         id: id,
         name: m['name'] as String,
-        countryCode: (m['countryCode'] as String?) ?? '',
+        email: (m['email'] as String?) ?? '',
         phoneNumber: (m['phoneNumber'] as String?) ?? '',
         photoUrl: m['photoUrl'] as String?,
         createdAt: (m['createdAt'] as Timestamp).toDate(),
@@ -65,7 +62,7 @@ class AppUser {
 
   Map<String, dynamic> toMap() => {
         'name': name,
-        'countryCode': countryCode,
+        'email': email,
         'phoneNumber': phoneNumber,
         'photoUrl': photoUrl,
         'createdAt': Timestamp.fromDate(createdAt),
@@ -77,7 +74,6 @@ class AppUser {
 
   AppUser copyWith({
     String? name,
-    String? countryCode,
     String? phoneNumber,
     String? photoUrl,
     String? defaultCurrency,
@@ -88,7 +84,7 @@ class AppUser {
       AppUser(
         id: id,
         name: name ?? this.name,
-        countryCode: countryCode ?? this.countryCode,
+        email: email,
         phoneNumber: phoneNumber ?? this.phoneNumber,
         photoUrl: photoUrl ?? this.photoUrl,
         createdAt: createdAt,

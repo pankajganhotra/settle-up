@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/money.dart';
 
-enum AppState { loading, unauthenticated, authenticated }
+/// [needsVerification]: signed in with email + password but the address isn't
+/// verified yet. The app stays on the verify screen until it is.
+enum AppState { loading, unauthenticated, needsVerification, authenticated }
 
 class AppProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -225,6 +227,11 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    if (!firebaseUser.emailVerified) {
+      _appState = AppState.needsVerification;
+      notifyListeners();
+      return;
+    }
     await _initForUser(firebaseUser.uid);
   }
 
@@ -235,6 +242,7 @@ class AppProvider extends ChangeNotifier {
     try {
       _currentUser = await _authService.ensureAppUser();
       debugPrint('[AppProvider] ensured AppUser: ${_currentUser?.id}');
+      await _claimMyGhosts();
       // Sync default currency from user profile on first load.
       if (_currentUser != null) {
         _defaultCurrency = _currentUser!.defaultCurrency;
@@ -253,6 +261,19 @@ class AppProvider extends ChangeNotifier {
       _appState = AppState.unauthenticated;
     }
     notifyListeners();
+  }
+
+  /// Marks ghosts created for my verified email as mine. Group members then
+  /// hand their data over the next time they open the app.
+  Future<void> _claimMyGhosts() async {
+    final me = _currentUser;
+    if (me == null || me.email.isEmpty) return;
+    try {
+      final n = await _firestoreService.ghostClaims.claimForMe(uid: me.id, email: me.email);
+      if (n > 0) debugPrint('[AppProvider] claimed $n ghost(s)');
+    } catch (e) {
+      debugPrint('[AppProvider] claim failed: $e'); // retried next launch
+    }
   }
 
   Future<void> _cancelSubscriptions() async {
@@ -313,7 +334,25 @@ class AppProvider extends ChangeNotifier {
         ? const <GhostUser>[]
         : await _firestoreService.ghosts.getGhostsByIds(missing);
     final foundGhost = {for (final g in ghosts) g.id: GhostParticipant(g)};
+    _handOverClaimed(ghosts);
     return {...foundReal, ...foundGhost};
+  }
+
+  /// Ghost ids already swapped for their real user this session.
+  final Set<String> _handedOver = {};
+
+  /// A ghost someone has claimed still sits in groups/expenses we can see;
+  /// swap in the real uid so they get access (see GhostClaimService).
+  void _handOverClaimed(Iterable<GhostUser> ghosts) {
+    final me = _currentUser?.id;
+    if (me == null) return;
+    for (final g in ghosts) {
+      final realUid = g.claimedByUid;
+      if (realUid == null || realUid == me || !_handedOver.add(g.id)) continue;
+      _firestoreService.ghostClaims
+          .handOver(myUid: me, ghostId: g.id, realUid: realUid)
+          .catchError((Object e) => debugPrint('[AppProvider] hand-over ${g.id}: $e'));
+    }
   }
 
   /// Insert/replace a participant in the local cache without a Firestore
@@ -363,6 +402,7 @@ class AppProvider extends ChangeNotifier {
         _firestoreService.ghosts.ghostsCreatedBy(_currentUser!.id).listen(
       (ghosts) {
         _myGhosts = ghosts;
+        _handOverClaimed(ghosts);
         // Seed the participant cache so userById resolves names for ghosts
         // even when they have no balance yet.
         final additions = {
@@ -436,11 +476,13 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Auth actions ─────────────────────────────────────────
-  Future<bool> sendOtp(String phoneNumber) async {
+  /// Runs [action] with the shared loading/error handling. Returns false and
+  /// sets [error] on failure.
+  Future<bool> _authAction(Future<void> Function() action) async {
     _setLoading(true);
     _error = null;
     try {
-      await _authService.sendOtp(phoneNumber);
+      await action();
       return true;
     } catch (e) {
       _error = _friendlyError(e);
@@ -451,24 +493,63 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> verifyOtp(String smsCode, {String? name}) async {
-    _setLoading(true);
-    _error = null;
-    try {
-      await _authService.verifyOtp(smsCode, name: name);
-      // _onAuthStateChanged will fire and run _initForUser.
-      return true;
-    } catch (e) {
-      _error = _friendlyError(e);
-      notifyListeners();
-      return false;
-    } finally {
-      _setLoading(false);
-    }
+  /// Returns false when the user cancels the Google sheet or it fails; check
+  /// [error] to tell the two apart.
+  Future<bool> signInWithGoogle() async {
+    var completed = false;
+    final ok = await _authAction(() async {
+      completed = await _authService.signInWithGoogle();
+    });
+    return ok && completed;
   }
+
+  /// Optional profile phone (display only; ghosts are claimed by verified email).
+  Future<void> setPhoneNumber(String phone) async {
+    final user = _currentUser;
+    if (user == null) return;
+    final cleaned = phone.trim();
+    await _firestoreService.users.updateUser(user.id, phoneNumber: cleaned);
+    _currentUser = user.copyWith(phoneNumber: cleaned);
+    notifyListeners();
+  }
+
+  Future<bool> signUpWithEmail({required String name, required String email, required String password}) =>
+      _authAction(() => _authService.signUpWithEmail(name: name, email: email, password: password));
+
+  Future<bool> signInWithEmail({required String email, required String password}) =>
+      _authAction(() => _authService.signInWithEmail(email: email, password: password));
+
+  Future<bool> sendPasswordReset(String email) =>
+      _authAction(() => _authService.sendPasswordReset(email));
+
+  Future<bool> resendVerification() => _authAction(_authService.resendVerification);
+
+  /// Called from the verify screen after the user clicks the link.
+  Future<bool> checkEmailVerified() async {
+    var verified = false;
+    final ok = await _authAction(() async {
+      verified = await _authService.reloadVerified();
+    });
+    if (ok && verified) {
+      final uid = _authService.currentUser?.uid;
+      if (uid != null) await _initForUser(uid);
+    }
+    return ok && verified;
+  }
+
+  String? get pendingVerificationEmail => _authService.currentUser?.email;
 
   Future<void> signOut() async {
     await _authService.signOut();
+    _clearSession();
+  }
+
+  Future<void> deleteAccount() async {
+    await _authService.deleteAccount();
+    _clearSession();
+  }
+
+  void _clearSession() {
     _groups = [];
     _expenses = [];
     _balances = {};
@@ -646,11 +727,16 @@ class AppProvider extends ChangeNotifier {
   String _friendlyError(dynamic e) {
     if (e is FirebaseAuthException) {
       return switch (e.code) {
-        'invalid-phone-number'   => 'Enter a valid phone number, including country code.',
-        'invalid-verification-code' => 'That code is incorrect. Try again.',
-        'session-expired'        => 'Code expired. Request a new one.',
+        'invalid-email'          => 'Enter a valid email address.',
+        'invalid-credential' || 'wrong-password' || 'user-not-found'
+                                 => 'Wrong email or password.',
+        'email-already-in-use'   => 'An account already exists for this email. Sign in instead.',
+        'account-exists-with-different-credential'
+                                 => 'This email already uses another sign-in method. Try Google or your password.',
+        'weak-password'          => 'Use at least 6 characters for your password.',
+        'user-disabled'          => 'This account has been disabled.',
+        'network-request-failed' => 'No internet connection.',
         'too-many-requests'      => 'Too many attempts. Please try again later.',
-        'quota-exceeded'         => 'SMS quota exceeded. Please try again later.',
         _ => e.message ?? 'Authentication failed.',
       };
     }

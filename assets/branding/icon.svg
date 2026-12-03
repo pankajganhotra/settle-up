@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E222B"/>
+      <stop offset="1" stop-color="#0F1115"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- left half: what you paid -->
+  <path d="M488 232 A280 280 0 0 0 488 792 Z" fill="#7C9EFF" transform="translate(-14 -36)"/>
+  <!-- right half: what you're owed back -->
+  <path d="M536 232 A280 280 0 0 1 536 792 Z" fill="#7EE2A8" transform="translate(14 36)"/>
+</svg>

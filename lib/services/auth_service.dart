@@ -1,96 +1,112 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:tvc_core/tvc_core.dart' show FirebaseAuthActions;
 import '../models/models.dart';
-import '../utils/country_codes.dart';
+import '../utils/email.dart';
 
+/// Sign-in is Google or email + password only. Email accounts must verify
+/// their address before they can use the app (enforced again in
+/// firestore.rules), so every signed-in user has a verified email that ghosts
+/// can be claimed against.
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  String? _verificationId;
-  ConfirmationResult? _webConfirmation;
+  /// OAuth "web client" of the Firebase project (client_type 3 in
+  /// google-services.json). Google Sign-In needs it to mint an ID token that
+  /// Firebase Auth accepts. Not a secret.
+  static const _serverClientId =
+      '732778224705-11u0riuqo1cb1dtknefmm8fihdjqgg9h.apps.googleusercontent.com';
+
+  late final _google = FirebaseAuthActions(serverClientId: _serverClientId);
   String? _pendingName;
 
   // ── Stream ───────────────────────────────────────────────
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
 
-  // ── Phone / OTP ──────────────────────────────────────────
-  Future<void> sendOtp(String phoneNumber) async {
-    if (kIsWeb) {
-      _webConfirmation = await _auth.signInWithPhoneNumber(phoneNumber);
-      return;
-    }
+  /// Google accounts are always verified; email/password ones only after the
+  /// user clicks the link we send.
+  bool get isVerified => _auth.currentUser?.emailVerified ?? false;
 
-    final completer = Completer<void>();
-    await _auth.verifyPhoneNumber(
-      phoneNumber: phoneNumber,
-      verificationCompleted: (PhoneAuthCredential cred) async {
-        try {
-          await _auth.signInWithCredential(cred);
-        } catch (_) {
-          // Auto-retrieval may race with manual entry; ignore.
-        }
-      },
-      verificationFailed: (FirebaseAuthException e) {
-        if (!completer.isCompleted) completer.completeError(e);
-      },
-      codeSent: (String verificationId, int? _) {
-        _verificationId = verificationId;
-        if (!completer.isCompleted) completer.complete();
-      },
-      codeAutoRetrievalTimeout: (String verificationId) {
-        _verificationId = verificationId;
-      },
-    );
-    return completer.future;
+  // ── Google ───────────────────────────────────────────────
+  /// Returns false if the user closed the Google sheet.
+  Future<bool> signInWithGoogle() async {
+    await _google.signInWithGoogle();
+    return _auth.currentUser != null;
   }
 
-  Future<AppUser> verifyOtp(String smsCode, {String? name}) async {
-    // Stash the name so the authStateChanges-driven init in AppProvider
-    // can use it when creating a brand-new user document.
-    _pendingName = name;
-    UserCredential userCred;
-    if (kIsWeb) {
-      if (_webConfirmation == null) {
-        throw StateError('No verification in progress');
-      }
-      userCred = await _webConfirmation!.confirm(smsCode);
-    } else {
-      if (_verificationId == null) {
-        throw StateError('No verification in progress');
-      }
-      final cred = PhoneAuthProvider.credential(
-        verificationId: _verificationId!,
-        smsCode: smsCode,
-      );
-      userCred = await _auth.signInWithCredential(cred);
+  // ── Email + password ─────────────────────────────────────
+  Future<void> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    _pendingName = name.trim();
+    final cred = await _auth.createUserWithEmailAndPassword(
+      email: normalizeEmail(email),
+      password: password,
+    );
+    await cred.user!.updateDisplayName(_pendingName);
+    await cred.user!.sendEmailVerification();
+  }
+
+  Future<void> signInWithEmail({required String email, required String password}) =>
+      _auth.signInWithEmailAndPassword(email: normalizeEmail(email), password: password);
+
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: normalizeEmail(email));
+
+  Future<void> resendVerification() async {
+    await _auth.currentUser?.sendEmailVerification();
+  }
+
+  /// Re-reads the Firebase user and refreshes the ID token so a just-clicked
+  /// verification link is visible to the app and to Firestore rules.
+  Future<bool> reloadVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    final fresh = _auth.currentUser;
+    if (fresh?.emailVerified ?? false) {
+      await fresh!.getIdToken(true);
+      return true;
     }
-    return _fetchOrCreateUser(userCred.user!, name: name);
+    return false;
   }
 
   Future<void> signOut() async {
-    _verificationId = null;
-    _webConfirmation = null;
     _pendingName = null;
-    await _auth.signOut();
+    await _google.signOut();
   }
 
-  // ── Helpers ──────────────────────────────────────────────
-  Future<AppUser> _fetchOrCreateUser(User firebaseUser, {String? name}) async {
+  /// Deletes the profile, then the Firebase Auth account. (No Cloud Functions
+  /// on the Spark plan, so the app removes `users/{uid}` itself.) Throws
+  /// [FirebaseAuthException] `requires-recent-login` if the session is too
+  /// old; the profile is recreated on next sign-in in that case.
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await _db.collection('users').doc(user.uid).delete();
+    await user.delete();
+    _pendingName = null;
+  }
+
+  // ── Profile ──────────────────────────────────────────────
+  Future<AppUser> _fetchOrCreateUser(User firebaseUser) async {
     final doc = await _db.collection('users').doc(firebaseUser.uid).get();
     if (doc.exists) {
       return AppUser.fromMap(doc.id, doc.data()!);
     }
-    final trimmed = name?.trim();
-    final parsed = parseE164(firebaseUser.phoneNumber ?? '');
+    final email = normalizeEmail(firebaseUser.email ?? '');
+    final name = [_pendingName, firebaseUser.displayName, email.split('@').first]
+        .firstWhere((n) => n != null && n.trim().isNotEmpty, orElse: () => 'User')!
+        .trim();
     final appUser = AppUser(
       id: firebaseUser.uid,
-      name: (trimmed != null && trimmed.isNotEmpty) ? trimmed : 'User',
-      countryCode: parsed.dialCode,
-      phoneNumber: parsed.number,
+      name: name,
+      email: email,
       photoUrl: firebaseUser.photoURL,
       createdAt: DateTime.now(),
     );
@@ -106,16 +122,13 @@ class AuthService {
     return AppUser.fromMap(doc.id, doc.data()!);
   }
 
-  /// Reads the current Firebase user's profile, creating it on first sign-in.
-  /// Used by the auth-state listener so a freshly verified user can race-safely
-  /// finish initialization without depending on whoever called verifyOtp.
+  /// Reads the current verified user's profile, creating it on first sign-in.
   Future<AppUser> ensureAppUser() async {
     final user = _auth.currentUser;
     if (user == null) {
       throw StateError('ensureAppUser called with no signed-in user');
     }
-    final name = _pendingName;
-    final result = await _fetchOrCreateUser(user, name: name);
+    final result = await _fetchOrCreateUser(user);
     _pendingName = null;
     return result;
   }

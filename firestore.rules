@@ -3,7 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Helpers ─────────────────────────────────────────────
-    function signedIn() { return request.auth != null; }
+    // Sign-in is Google or email + password, and email accounts must verify
+    // first. Every rule below therefore sees a verified email.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function memberOf(memberIds) { return signedIn() && request.auth.uid in memberIds; }
     function existingMember() { return memberOf(resource.data.memberIds); }
@@ -17,24 +22,64 @@ service cloud.firestore {
       return groupDoc(gid).createdBy == uid;
     }
 
+    // ── Ghost hand-over (no Cloud Functions on Spark) ───────
+    // A member swaps a claimed ghost for the real user. The write names the
+    // ghost in `claimedGhostId`; the ghost must be claimed, and the list must
+    // change by exactly ghost -> claimant.
+    function claimedGhost() {
+      return get(/databases/$(database)/documents/ghosts/$(request.resource.data.claimedGhostId)).data;
+    }
+    function swapsGhost(field) {
+      let g = request.resource.data.claimedGhostId;
+      let owner = claimedGhost().get('claimedByUid', null);
+      return owner is string
+        && g in resource.data[field]
+        && request.resource.data[field].toSet()
+             == resource.data[field].toSet().difference([g].toSet()).union([owner].toSet());
+    }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function swapsId(field) {
+      let g = request.resource.data.claimedGhostId;
+      return request.resource.data[field] == resource.data[field]
+        || (resource.data[field] == g
+            && request.resource.data[field] == claimedGhost().claimedByUid);
+    }
+
     // ── Users (real, signed-in only) ────────────────────────
     match /users/{userId} {
+      // In-app account deletion removes the profile (no Cloud Functions).
       allow read:   if signedIn();
-      allow create: if isMe(userId);
-      allow update: if isMe(userId);
-      // Delete blocked from clients (Cloud Functions only).
-      allow delete: if false;
+      // The profile email must be the verified Auth email, so nobody can
+      // pose as someone else (ghost claims and people-search key on it).
+      allow create: if isMe(userId)
+                    && request.resource.data.email == myEmail();
+      allow update: if isMe(userId)
+                    && request.resource.data.email == resource.data.email;
+      allow delete: if isMe(userId);
     }
 
     // ── Ghosts (placeholder participants) ───────────────────
     match /ghosts/{ghostId} {
       allow read:   if signedIn();
       allow create: if signedIn()
-                    && request.auth.uid == request.resource.data.createdByUid;
-      // Owner of a ghost can update its name/phone. The claim-and-purge flow
-      // runs through Cloud Functions (admin SDK), which bypasses these rules.
-      allow update: if signedIn()
-                    && resource.data.createdByUid == request.auth.uid;
+                    && request.auth.uid == request.resource.data.createdByUid
+                    && request.resource.data.email is string
+                    && !('claimedByUid' in request.resource.data);
+      // Owner of a ghost can rename it; email and claim state are fixed.
+      allow update: if (signedIn()
+                    && resource.data.createdByUid == request.auth.uid
+                    && request.resource.data.email == resource.data.email
+                    && request.resource.data.get('claimedByUid', null)
+                         == resource.data.get('claimedByUid', null))
+        // Claim: the person with this verified email marks it as theirs, once.
+        || (signedIn()
+            && resource.data.email != ''
+            && resource.data.email == myEmail()
+            && resource.data.get('claimedByUid', null) == null
+            && request.resource.data.claimedByUid == request.auth.uid
+            && onlyChanges(['claimedByUid']));
       allow delete: if false;
     }
 
@@ -56,6 +101,7 @@ service cloud.firestore {
             && request.resource.data.memberIds.hasAll(resource.data.memberIds)
           )
           || isMe(resource.data.createdBy)
+          || (onlyChanges(['memberIds', 'claimedGhostId']) && swapsGhost('memberIds'))
           || (
             // Self-leave: only difference is the caller is no longer a member.
             request.resource.data.createdBy == resource.data.createdBy
@@ -84,10 +130,15 @@ service cloud.firestore {
                     && isGroupMember(request.resource.data.groupId, request.auth.uid);
 
       // Creator or any payer can edit, and must remain a group member.
-      allow update: if signedIn()
+      allow update: if (signedIn()
                     && isGroupMember(resource.data.groupId, request.auth.uid)
                     && (request.auth.uid == resource.data.createdBy
-                        || request.auth.uid in resource.data.paidByIds);
+                        || request.auth.uid in resource.data.paidByIds))
+        // Ghost hand-over by any participant.
+        || (signedIn()
+            && request.auth.uid in resource.data.participantIds
+            && onlyChanges(['participantIds', 'paidByIds', 'splits', 'paidByShares', 'claimedGhostId'])
+            && swapsGhost('participantIds'));
 
       // Delete allowed for the expense creator OR the group's owner (the
       // latter enables cascading delete when an owner deletes the group).
@@ -122,7 +173,13 @@ service cloud.firestore {
                       || isGroupMember(request.resource.data.groupId, request.auth.uid)
                     );
 
-      allow update: if false;
+      // Only the ghost hand-over may edit a settlement.
+      allow update: if signedIn()
+                    && request.auth.uid in resource.data.participantIds
+                    && onlyChanges(['participantIds', 'fromUserId', 'toUserId', 'claimedGhostId'])
+                    && swapsGhost('participantIds')
+                    && swapsId('fromUserId')
+                    && swapsId('toUserId');
 
       // A participant OR the original recorder may void the settlement.
       // Backward-compatible: older docs without createdBy fall back to

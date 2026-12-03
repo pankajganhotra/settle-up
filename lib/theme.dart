@@ -1,6 +1,46 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+// google_fonts still speaks flutter's own (deprecated) Material TextTheme.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as fm show TextTheme;
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+TextTheme _dmSans(TextTheme base) {
+  final g = GoogleFonts.dmSansTextTheme(fm.TextTheme(
+    displayLarge: base.displayLarge,
+    displayMedium: base.displayMedium,
+    displaySmall: base.displaySmall,
+    headlineLarge: base.headlineLarge,
+    headlineMedium: base.headlineMedium,
+    headlineSmall: base.headlineSmall,
+    titleLarge: base.titleLarge,
+    titleMedium: base.titleMedium,
+    titleSmall: base.titleSmall,
+    bodyLarge: base.bodyLarge,
+    bodyMedium: base.bodyMedium,
+    bodySmall: base.bodySmall,
+    labelLarge: base.labelLarge,
+    labelMedium: base.labelMedium,
+    labelSmall: base.labelSmall,
+  ));
+  return TextTheme(
+    displayLarge: g.displayLarge,
+    displayMedium: g.displayMedium,
+    displaySmall: g.displaySmall,
+    headlineLarge: g.headlineLarge,
+    headlineMedium: g.headlineMedium,
+    headlineSmall: g.headlineSmall,
+    titleLarge: g.titleLarge,
+    titleMedium: g.titleMedium,
+    titleSmall: g.titleSmall,
+    bodyLarge: g.bodyLarge,
+    bodyMedium: g.bodyMedium,
+    bodySmall: g.bodySmall,
+    labelLarge: g.labelLarge,
+    labelMedium: g.labelMedium,
+    labelSmall: g.labelSmall,
+  );
+}
 
 class AppTheme {
   // ── Dark Palette ─────────────────────────────────────────
@@ -101,9 +141,7 @@ class AppTheme {
           onSurface: textPrimary,
         ),
 
-        textTheme: GoogleFonts.dmSansTextTheme(
-          ThemeData.dark().textTheme,
-        ),
+        textTheme: _dmSans(ThemeData.dark().textTheme),
 
         appBarTheme: AppBarTheme(
           backgroundColor: bg,
@@ -248,9 +286,7 @@ class AppTheme {
           onSurface: textPrimaryLight,
         ),
 
-        textTheme: GoogleFonts.dmSansTextTheme(
-          ThemeData.light().textTheme,
-        ),
+        textTheme: _dmSans(ThemeData.light().textTheme),
 
         appBarTheme: AppBarTheme(
           backgroundColor: bgLight,

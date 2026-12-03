@@ -30,6 +30,38 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/privacy-policy.html",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up/privacy",
+        "type": 301
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up/privacy",
+        "type": 301
+      },
+      {
+        "source": "/terms.html",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up/terms",
+        "type": 301
+      },
+      {
+        "source": "/terms",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up/terms",
+        "type": 301
+      },
+      {
+        "source": "/delete-account",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up/delete-account",
+        "type": 301
+      },
+      {
+        "source": "/",
+        "destination": "https://www.thevibecoder.co.in/apps/settle-up",
+        "type": 301
+      }
     ]
   }
 }
