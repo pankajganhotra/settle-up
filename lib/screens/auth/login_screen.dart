@@ -104,7 +104,11 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 40),
-                Text('SettleUp', style: AppTheme.headingLarge.copyWith(fontSize: 36)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('SettleUp', maxLines: 1, softWrap: false, style: AppTheme.headingLarge.copyWith(fontSize: 36)),
+                ),
                 const SizedBox(height: 8),
                 Text('Split expenses and settle up with friends', style: AppTheme.bodyMedium),
                 const SizedBox(height: 40),

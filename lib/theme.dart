@@ -53,9 +53,11 @@ class AppTheme {
 
   static const Color textPrimary   = Color(0xFFF5F7FA);
   static const Color textSecondary = Color(0xFFB0B7C3);
-  static const Color textMuted     = Color(0xFF6B7280);
+  static const Color textMuted     = Color(0xFF8A93A3);
 
   static const Color accent    = Color(0xFF7C9EFF);
+  // Solid button fill: white text on it is 4.97:1 (WCAG AA).
+  static const Color buttonFill = Color(0xFF3B66E6);
 
   static const Color positive   = Color(0xFF7EE2A8);
   static const Color negative   = Color(0xFFFF9B9B);
@@ -209,7 +211,7 @@ class AppTheme {
 
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: accent,
+            backgroundColor: buttonFill,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
 
@@ -223,6 +225,23 @@ class AppTheme {
             ),
 
             elevation: 0,
+          ),
+        ),
+
+        // Onboarding Next / Get started (FilledButton) and Skip (TextButton): >= 48 px touch targets.
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: buttonFill,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(48),
+            visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            visualDensity: VisualDensity.standard,
+            tapTargetSize: MaterialTapTargetSize.padded,
           ),
         ),
 
@@ -246,7 +265,7 @@ class AppTheme {
 
   static const Color textPrimaryLight   = Color(0xFF111827);
   static const Color textSecondaryLight = Color(0xFF4B5563);
-  static const Color textMutedLight     = Color(0xFF9CA3AF);
+  static const Color textMutedLight     = Color(0xFF6B7280);
 
   static const Color accentLight    = Color(0xFF4F7CFF);
 
@@ -366,7 +385,7 @@ class AppTheme {
 
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: accentLight,
+            backgroundColor: buttonFill,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
 
@@ -380,6 +399,23 @@ class AppTheme {
             ),
 
             elevation: 0,
+          ),
+        ),
+
+        // Onboarding Next / Get started (FilledButton) and Skip (TextButton): >= 48 px touch targets.
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: buttonFill,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(48),
+            visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            visualDensity: VisualDensity.standard,
+            tapTargetSize: MaterialTapTargetSize.padded,
           ),
         ),
 
