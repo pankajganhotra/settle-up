@@ -234,11 +234,13 @@ class AppTheme {
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(48),
+            visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
           ),
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
+            visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
         ),
@@ -406,11 +408,13 @@ class AppTheme {
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(48),
+            visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
           ),
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
+            visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
         ),
