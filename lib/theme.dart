@@ -141,6 +141,8 @@ class AppTheme {
           secondary: accent,
           onPrimary: Colors.white,
           onSurface: textPrimary,
+          outline: border,
+          outlineVariant: border,
         ),
 
         textTheme: _dmSans(ThemeData.dark().textTheme),
@@ -303,6 +305,8 @@ class AppTheme {
           secondary: accentLight,
           onPrimary: Colors.white,
           onSurface: textPrimaryLight,
+          outline: borderLight,
+          outlineVariant: borderLight,
         ),
 
         textTheme: _dmSans(ThemeData.light().textTheme),
