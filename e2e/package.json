@@ -1,0 +1,16 @@
+{
+  "name": "settle-up-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser end-to-end tests for SettleUp against the Firebase Auth and Firestore emulators",
+  "scripts": {
+    "build:web": "cd .. && flutter build web --profile --no-wasm-dry-run --dart-define=USE_FIREBASE_EMULATORS=true",
+    "test": "firebase emulators:exec --only auth,firestore --project demo-settleup --config ../firebase.json \"playwright test\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "20.17.6",
+    "typescript": "5.6.3"
+  }
+}
