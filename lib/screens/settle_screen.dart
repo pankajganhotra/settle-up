@@ -443,7 +443,7 @@ class _ThirdPartyWhoRow extends StatelessWidget {
                     color: AppTheme.textMuted, size: 18),
                 Text(formatAmount(amount, currency),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textSecondary,
                       letterSpacing: -0.3,
@@ -491,7 +491,7 @@ class _ReceiptRow extends StatelessWidget {
         const Spacer(),
         Text(value,
             style: AppTheme.bodyLarge.copyWith(
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
             )),
       ],

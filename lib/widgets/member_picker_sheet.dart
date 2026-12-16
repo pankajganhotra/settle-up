@@ -159,14 +159,14 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                             const Positioned(
                               top: -4,
                               right: -4,
-                              child: GhostBadge(fontSize: 8),
+                              child: GhostBadge(fontSize: 16),
                             ),
                         ],
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(u.name,
-                            style: AppTheme.bodyLarge.copyWith(fontSize: 14)),
+                            style: AppTheme.bodyLarge.copyWith(fontSize: 16)),
                       ),
                       if (isGhost)
                         Text('placeholder',
@@ -229,7 +229,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(u.name,
-                                  style: AppTheme.bodyLarge.copyWith(fontSize: 14)),
+                                  style: AppTheme.bodyLarge.copyWith(fontSize: 16)),
                               const SizedBox(height: 2),
                               Text(u.email, style: AppTheme.labelSmall),
                             ],
@@ -257,7 +257,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
                   Row(children: [
                     Text('Add as placeholder',
                         style: AppTheme.bodyLarge
-                            .copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+                            .copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(width: 8),
                     const GhostBadge(),
                   ]),

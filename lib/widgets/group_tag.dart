@@ -14,7 +14,7 @@ class GroupTag extends StatelessWidget {
         color: const Color(0xFF222222),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 10)),
+      child: Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 16)),
     );
   }
 }

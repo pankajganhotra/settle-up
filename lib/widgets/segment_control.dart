@@ -39,7 +39,7 @@ class SegmentControl extends StatelessWidget {
                   options[i],
                   style: TextStyle(
                     color: active ? AppTheme.textPrimary : AppTheme.textMuted,
-                    fontSize: 13,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

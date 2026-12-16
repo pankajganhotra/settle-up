@@ -447,7 +447,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                   const Positioned(
                                     top: -4,
                                     right: -4,
-                                    child: GhostBadge(fontSize: 8),
+                                    child: GhostBadge(fontSize: 16),
                                   ),
                               ],
                             ),
@@ -455,7 +455,7 @@ class _SplitEditorState extends State<SplitEditor> {
                             Expanded(
                               child: Text(name,
                                   style: AppTheme.bodyLarge.copyWith(
-                                    fontSize: 14,
+                                    fontSize: 16,
                                     color: selected
                                         ? AppTheme.textPrimary
                                         : AppTheme.textMuted,
@@ -586,7 +586,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                 const Positioned(
                                   top: -4,
                                   right: -4,
-                                  child: GhostBadge(fontSize: 8),
+                                  child: GhostBadge(fontSize: 16),
                                 ),
                             ],
                           ),
@@ -594,7 +594,7 @@ class _SplitEditorState extends State<SplitEditor> {
                           Expanded(
                             child: Text(name,
                                 style: AppTheme.bodyLarge.copyWith(
-                                  fontSize: 14,
+                                  fontSize: 16,
                                   color: selected
                                       ? AppTheme.textPrimary
                                       : AppTheme.textMuted,
