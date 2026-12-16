@@ -447,7 +447,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                   const Positioned(
                                     top: -4,
                                     right: -4,
-                                    child: GhostBadge(fontSize: 8),
+                                    child: GhostBadge(fontSize: 14),
                                   ),
                               ],
                             ),
@@ -586,7 +586,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                 const Positioned(
                                   top: -4,
                                   right: -4,
-                                  child: GhostBadge(fontSize: 8),
+                                  child: GhostBadge(fontSize: 14),
                                 ),
                             ],
                           ),

@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               _greeting(),
-                              style: AppTheme.labelSmall.copyWith(fontSize: 12),
+                              style: AppTheme.labelSmall.copyWith(fontSize: 14),
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -309,7 +309,7 @@ class _MiniBalanceTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 10)),
+              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 14)),
               const SizedBox(height: 4),
               Text(
                 '\$${amount.toStringAsFixed(2)}',
@@ -353,12 +353,12 @@ class _QuickSettleCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               friendBalance.user.name.split(' ').first,
-              style: AppTheme.bodyMedium.copyWith(fontSize: 12, color: AppTheme.textSecondary),
+              style: AppTheme.bodyMedium.copyWith(fontSize: 14, color: AppTheme.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
-            AmountText(amount: friendBalance.balance, fontSize: 13),
+            AmountText(amount: friendBalance.balance, fontSize: 14),
           ],
         ),
       ),

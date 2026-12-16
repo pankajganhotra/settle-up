@@ -300,7 +300,7 @@ class _GhostFriendRow extends StatelessWidget {
               style: AppTheme.bodyMedium.copyWith(
                 color: AppTheme.accent,
                 fontWeight: FontWeight.w500,
-                fontSize: 13,
+                fontSize: 14,
               ),
             ),
           ],

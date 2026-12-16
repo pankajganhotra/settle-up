@@ -236,7 +236,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                               const Positioned(
                                 top: -4,
                                 right: -4,
-                                child: GhostBadge(fontSize: 8),
+                                child: GhostBadge(fontSize: 14),
                               ),
                           ],
                         ),
@@ -358,7 +358,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                     child: RichText(
                                       text: TextSpan(
                                         style: AppTheme.bodyLarge
-                                            .copyWith(fontSize: 13),
+                                            .copyWith(fontSize: 14),
                                         children: [
                                           TextSpan(
                                             text: debtorName,
@@ -528,7 +528,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                 Text(
                   '$fromName → $toName',
                   style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -615,7 +615,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                   Text(
                     e.title,
                     style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -836,7 +836,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                 const Positioned(
                                   top: -3,
                                   right: -3,
-                                  child: GhostBadge(fontSize: 8),
+                                  child: GhostBadge(fontSize: 14),
                                 ),
                             ],
                           ),

@@ -279,7 +279,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     '${g.emoji} ${g.name}',
                     style: TextStyle(
                       color: sel ? const Color(0xFF111111) : AppTheme.textSecondary,
-                      fontSize: 13, fontWeight: FontWeight.w500,
+                      fontSize: 14, fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),

@@ -443,7 +443,7 @@ class _ThirdPartyWhoRow extends StatelessWidget {
                     color: AppTheme.textMuted, size: 18),
                 Text(formatAmount(amount, currency),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textSecondary,
                       letterSpacing: -0.3,

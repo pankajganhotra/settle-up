@@ -105,26 +105,26 @@ class AppTheme {
       );
 
   static TextStyle get bodyLarge => GoogleFonts.dmSans(
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w500,
         color: textPrimary,
       );
 
   static TextStyle get bodyMedium => GoogleFonts.dmSans(
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w400,
         color: textSecondary,
       );
 
   static TextStyle get labelSmall => GoogleFonts.dmSans(
-        fontSize: 11,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
         color: textMuted,
       );
 
   static TextStyle get sectionTitle => GoogleFonts.dmSans(
-        fontSize: 11,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,
         color: textMuted,
@@ -222,7 +222,7 @@ class AppTheme {
             ),
 
             textStyle: GoogleFonts.dmSans(
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
 
@@ -398,7 +398,7 @@ class AppTheme {
             ),
 
             textStyle: GoogleFonts.dmSans(
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
 
