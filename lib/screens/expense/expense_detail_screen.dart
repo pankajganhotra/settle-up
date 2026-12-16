@@ -88,14 +88,14 @@ class ExpenseDetailScreen extends StatelessWidget {
                     children: [
                       _DetailRow(
                         label: 'Your share',
-                        value: AmountText(amount: myShare, fontSize: 15),
+                        value: AmountText(amount: myShare, fontSize: 16),
                       ),
                       const Divider(height: 20),
                       _DetailRow(
                         label: 'Per person',
                         value: Text(formatAmount(perPerson, expense.currency),
                             style: AppTheme.bodyLarge.copyWith(
-                              fontSize: 14, fontWeight: FontWeight.w600,
+                              fontSize: 16, fontWeight: FontWeight.w600,
                               color: AppTheme.textSecondary,
                             )),
                       ),
@@ -113,7 +113,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                           expense.splitType.name[0].toUpperCase() +
                               expense.splitType.name.substring(1),
                           style: AppTheme.bodyLarge.copyWith(
-                            fontSize: 14, fontWeight: FontWeight.w600,
+                            fontSize: 16, fontWeight: FontWeight.w600,
                             color: AppTheme.textSecondary,
                           ),
                         ),
@@ -160,7 +160,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     isMe ? 'You' : name,
-                                    style: AppTheme.bodyLarge.copyWith(fontSize: 14),
+                                    style: AppTheme.bodyLarge.copyWith(fontSize: 16),
                                   ),
                                 ),
                                 Text(
@@ -221,7 +221,7 @@ class ExpenseDetailScreen extends StatelessWidget {
                                           ? 'You'
                                           : (user?.name ?? p.userId),
                                       style: AppTheme.bodyLarge
-                                          .copyWith(fontSize: 14),
+                                          .copyWith(fontSize: 16),
                                     ),
                                   ),
                                   Text(

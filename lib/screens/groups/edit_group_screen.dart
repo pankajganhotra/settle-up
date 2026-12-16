@@ -299,7 +299,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
                                                   ? '${user?.name ?? 'You'} (you)'
                                                   : user?.name ?? '...',
                                               style: AppTheme.bodyLarge
-                                                  .copyWith(fontSize: 14),
+                                                  .copyWith(fontSize: 16),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),

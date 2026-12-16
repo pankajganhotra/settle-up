@@ -218,7 +218,7 @@ class _FriendRow extends StatelessWidget {
                   Flexible(
                     child: Text(fb.user.name,
                         style: AppTheme.bodyLarge.copyWith(
-                          fontSize: 14, fontWeight: FontWeight.w500,
+                          fontSize: 16, fontWeight: FontWeight.w500,
                         ),
                         overflow: TextOverflow.ellipsis),
                   ),
@@ -232,7 +232,7 @@ class _FriendRow extends StatelessWidget {
             if (!fb.isSettled) ...[
               BalanceBadge(balance: fb.balance),
               const SizedBox(width: 8),
-              AmountText(amount: fb.balance.abs(), fontSize: 14, showSign: false),
+              AmountText(amount: fb.balance.abs(), fontSize: 16, showSign: false),
             ] else
               BalanceBadge(balance: 0),
           ],
@@ -276,7 +276,7 @@ class _GhostFriendRow extends StatelessWidget {
                       Flexible(
                         child: Text(fb.user.name,
                             style: AppTheme.bodyLarge.copyWith(
-                                fontSize: 14, fontWeight: FontWeight.w500),
+                                fontSize: 16, fontWeight: FontWeight.w500),
                             overflow: TextOverflow.ellipsis),
                       ),
                       const SizedBox(width: 8),
@@ -300,7 +300,7 @@ class _GhostFriendRow extends StatelessWidget {
               style: AppTheme.bodyMedium.copyWith(
                 color: AppTheme.accent,
                 fontWeight: FontWeight.w500,
-                fontSize: 14,
+                fontSize: 16,
               ),
             ),
           ],

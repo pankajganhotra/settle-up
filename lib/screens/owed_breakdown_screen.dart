@@ -138,7 +138,7 @@ class _BreakdownRow extends StatelessWidget {
                     child: Text(
                       fb.user.name,
                       style: AppTheme.bodyLarge.copyWith(
-                        fontSize: 14, fontWeight: FontWeight.w500,
+                        fontSize: 16, fontWeight: FontWeight.w500,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -150,7 +150,7 @@ class _BreakdownRow extends StatelessWidget {
                 ],
               ),
             ),
-            AmountText(amount: fb.balance.abs(), fontSize: 14, showSign: false),
+            AmountText(amount: fb.balance.abs(), fontSize: 16, showSign: false),
           ],
         ),
       ),

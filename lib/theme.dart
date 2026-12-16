@@ -5,6 +5,10 @@ import 'package:flutter/material.dart' as fm show TextTheme;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+// TVC readable-type rule: no UI text under 16px.
+TextStyle? _min16(TextStyle? s) =>
+    s?.copyWith(fontSize: (s.fontSize ?? 16) < 16 ? 16 : s.fontSize);
+
 TextTheme _dmSans(TextTheme base) {
   final g = GoogleFonts.dmSansTextTheme(fm.TextTheme(
     displayLarge: base.displayLarge,
@@ -24,21 +28,21 @@ TextTheme _dmSans(TextTheme base) {
     labelSmall: base.labelSmall,
   ));
   return TextTheme(
-    displayLarge: g.displayLarge,
-    displayMedium: g.displayMedium,
-    displaySmall: g.displaySmall,
-    headlineLarge: g.headlineLarge,
-    headlineMedium: g.headlineMedium,
-    headlineSmall: g.headlineSmall,
-    titleLarge: g.titleLarge,
-    titleMedium: g.titleMedium,
-    titleSmall: g.titleSmall,
-    bodyLarge: g.bodyLarge,
-    bodyMedium: g.bodyMedium,
-    bodySmall: g.bodySmall,
-    labelLarge: g.labelLarge,
-    labelMedium: g.labelMedium,
-    labelSmall: g.labelSmall,
+    displayLarge: _min16(g.displayLarge),
+    displayMedium: _min16(g.displayMedium),
+    displaySmall: _min16(g.displaySmall),
+    headlineLarge: _min16(g.headlineLarge),
+    headlineMedium: _min16(g.headlineMedium),
+    headlineSmall: _min16(g.headlineSmall),
+    titleLarge: _min16(g.titleLarge),
+    titleMedium: _min16(g.titleMedium),
+    titleSmall: _min16(g.titleSmall),
+    bodyLarge: _min16(g.bodyLarge),
+    bodyMedium: _min16(g.bodyMedium),
+    bodySmall: _min16(g.bodySmall),
+    labelLarge: _min16(g.labelLarge),
+    labelMedium: _min16(g.labelMedium),
+    labelSmall: _min16(g.labelSmall),
   );
 }
 
@@ -117,14 +121,14 @@ class AppTheme {
       );
 
   static TextStyle get labelSmall => GoogleFonts.dmSans(
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
         color: textMuted,
       );
 
   static TextStyle get sectionTitle => GoogleFonts.dmSans(
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,
         color: textMuted,

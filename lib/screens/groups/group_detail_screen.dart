@@ -236,7 +236,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                               const Positioned(
                                 top: -4,
                                 right: -4,
-                                child: GhostBadge(fontSize: 14),
+                                child: GhostBadge(fontSize: 16),
                               ),
                           ],
                         ),
@@ -358,7 +358,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                     child: RichText(
                                       text: TextSpan(
                                         style: AppTheme.bodyLarge
-                                            .copyWith(fontSize: 14),
+                                            .copyWith(fontSize: 16),
                                         children: [
                                           TextSpan(
                                             text: debtorName,
@@ -384,7 +384,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                               ? AppTheme.negative
                                               : AppTheme.positive)
                                           : AppTheme.textSecondary,
-                                      fontSize: 14,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: -0.3,
                                     ),
@@ -528,7 +528,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                 Text(
                   '$fromName → $toName',
                   style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -543,7 +543,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
             formatAmount(item.amount, context.read<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
             ),
@@ -615,7 +615,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                   Text(
                     e.title,
                     style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -836,7 +836,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                 const Positioned(
                                   top: -3,
                                   right: -3,
-                                  child: GhostBadge(fontSize: 14),
+                                  child: GhostBadge(fontSize: 16),
                                 ),
                             ],
                           ),
@@ -848,7 +848,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                                 Text(
                                   isSelf ? 'You' : (user?.name ?? uid),
                                   style: AppTheme.bodyLarge
-                                      .copyWith(fontSize: 14),
+                                      .copyWith(fontSize: 16),
                                 ),
                                 if (isOwnerRow)
                                   Text('Owner', style: AppTheme.labelSmall),

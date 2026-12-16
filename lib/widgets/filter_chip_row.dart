@@ -37,7 +37,7 @@ class FilterChipRow extends StatelessWidget {
                 opt,
                 style: TextStyle(
                   color: isActive ? const Color(0xFF111111) : AppTheme.textMuted,
-                  fontSize: 14,
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
               ),

@@ -167,7 +167,7 @@ class _ActivityCard extends StatelessWidget {
                   Text(
                     expense.title,
                     style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -192,7 +192,7 @@ class _ActivityCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            AmountText(amount: share, fontSize: 15),
+            AmountText(amount: share, fontSize: 16),
           ],
         ),
       ),
@@ -251,7 +251,7 @@ class _SettlementCard extends StatelessWidget {
                 Text(
                   isSender ? 'You paid $otherName' : '$otherName paid you',
                   style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -269,7 +269,7 @@ class _SettlementCard extends StatelessWidget {
             formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
             ),

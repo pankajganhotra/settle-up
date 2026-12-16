@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               _greeting(),
-                              style: AppTheme.labelSmall.copyWith(fontSize: 14),
+                              style: AppTheme.labelSmall.copyWith(fontSize: 16),
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -309,7 +309,7 @@ class _MiniBalanceTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 14)),
+              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 16)),
               const SizedBox(height: 4),
               Text(
                 '\$${amount.toStringAsFixed(2)}',
@@ -353,12 +353,12 @@ class _QuickSettleCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               friendBalance.user.name.split(' ').first,
-              style: AppTheme.bodyMedium.copyWith(fontSize: 14, color: AppTheme.textSecondary),
+              style: AppTheme.bodyMedium.copyWith(fontSize: 16, color: AppTheme.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
-            AmountText(amount: friendBalance.balance, fontSize: 14),
+            AmountText(amount: friendBalance.balance, fontSize: 16),
           ],
         ),
       ),
@@ -399,7 +399,7 @@ class _ExpenseRow extends StatelessWidget {
                   Text(
                     expense.title,
                     style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -465,7 +465,7 @@ class _SettlementRow extends StatelessWidget {
                 Text(
                   isSender ? 'You paid $otherName' : '$otherName paid you',
                   style: AppTheme.bodyLarge
-                      .copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                      .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
@@ -478,7 +478,7 @@ class _SettlementRow extends StatelessWidget {
             formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
             ),

@@ -19,7 +19,7 @@ class SectionHeader extends StatelessWidget {
           if (action != null)
             GestureDetector(
               onTap: onAction,
-              child: Text(action!, style: AppTheme.bodyMedium.copyWith(fontSize: 14)),
+              child: Text(action!, style: AppTheme.bodyMedium.copyWith(fontSize: 16)),
             ),
         ],
       ),
