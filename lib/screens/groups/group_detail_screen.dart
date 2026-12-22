@@ -9,7 +9,7 @@ import '../../../widgets/common_widgets.dart';
 import '../../../widgets/currency_dropdown.dart';
 import '../../../widgets/expense_slidable.dart';
 import '../../../utils/currencies.dart';
-import '../expense/add_expense_screen.dart';
+import '../expense/add_expense_sheet.dart';
 import '../settle_screen.dart';
 import '../expense/expense_detail_screen.dart';
 import 'edit_group_screen.dart';
@@ -75,14 +75,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       floatingActionButton: ScaleTransition(
         scale: CurvedAnimation(parent: _fabCtrl, curve: Curves.easeOutBack),
         child: FloatingActionButton.extended(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddExpenseScreen(preselectedGroup: group),
-            ),
-          ),
+          onPressed: () => showAddExpenseSheet(context, preselectedGroup: group),
           backgroundColor: AppTheme.accent,
-          foregroundColor: const Color(0xFF111111),
+          foregroundColor: AppTheme.onAccent,
           icon: const Icon(Icons.add_rounded),
           label: const Text('Add expense'),
         ),
@@ -98,7 +93,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
+                      child: Icon(Icons.arrow_back_ios_new_rounded,
                           color: AppTheme.textSecondary, size: 20),
                     ),
                     const Spacer(),
@@ -107,7 +102,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                     const SizedBox(width: 12),
                     GestureDetector(
                       onTap: () => _showOptions(context, group, debts),
-                      child: const Icon(Icons.more_horiz_rounded,
+                      child: Icon(Icons.more_horiz_rounded,
                           color: AppTheme.textSecondary, size: 24),
                     ),
                   ],
@@ -877,7 +872,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                   const SizedBox(height: 16),
                   TextButton.icon(
                     onPressed: () => _addMember(sheetContext, live),
-                    icon: const Icon(Icons.person_add_outlined,
+                    icon: Icon(Icons.person_add_outlined,
                         size: 18, color: AppTheme.accent),
                     label: Text('Add member',
                         style: AppTheme.bodyMedium

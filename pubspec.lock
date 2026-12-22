@@ -9,6 +9,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  animations:
+    dependency: transitive
+    description:
+      name: animations
+      sha256: "5ec868ffa78851e6f3f32e9377b780c7ae2087a5523d8b5e6df59bd8287ac5dd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.0"
   archive:
     dependency: transitive
     description:
@@ -327,10 +335,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_slidable
-      sha256: a857de7ea701f276fd6a6c4c67ae885b60729a3449e42766bb0e655171042801
+      sha256: "373a94a50169bc4732267539af312b3cc6c5ab5b5b240364163255ff4c9a8adc"
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.2"
+    version: "5.2.0"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -358,7 +366,7 @@ packages:
     source: hosted
     version: "0.3.3+1"
   google_sign_in:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: google_sign_in
       sha256: "521031b65853b4409b8213c0387d57edaad7e2a949ce6dea0d8b2afc9cb29763"
@@ -765,6 +773,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
+  skeletonizer:
+    dependency: transitive
+    description:
+      name: skeletonizer
+      sha256: f67c2ce8a3fedea63d885afe61a136f3adb59f2c28faa6e79102a5280973c64f
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.0"
   sky_engine:
     dependency: transitive
     description: flutter
@@ -878,11 +894,11 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/tvc_core"
-      ref: "6cd34ea9c2c332681b1af928b0af0718a154e4bf"
-      resolved-ref: "6cd34ea9c2c332681b1af928b0af0718a154e4bf"
+      ref: f78425f6f23646fc4423626deedada38d0afca31
+      resolved-ref: f78425f6f23646fc4423626deedada38d0afca31
       url: "https://github.com/pankajganhotra/tvc-core.git"
     source: git
-    version: "0.4.1"
+    version: "0.5.0"
   typed_data:
     dependency: transitive
     description:
@@ -987,6 +1003,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  wolt_modal_sheet:
+    dependency: transitive
+    description:
+      name: wolt_modal_sheet
+      sha256: "70bbe760958ddcca4042698c2668cc3489dfe556c9fbf50ebc480cb74256e5ac"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.12.0"
   xdg_directories:
     dependency: transitive
     description:

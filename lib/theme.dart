@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart' as fm show TextTheme;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tvc_core/tvc_core.dart' show TvcPalette, tvcTheme;
+import 'palette.dart';
 
 // TVC readable-type rule: no UI text under 16px.
 TextStyle? _min16(TextStyle? s) =>
@@ -47,27 +49,44 @@ TextTheme _dmSans(TextTheme base) {
 }
 
 class AppTheme {
+  // Brightness-aware colours: set by SettleUpApp's builder, screens rebuild on change.
+  static bool isDark = true;
+  static Color get onAccent => isDark ? const Color(0xFF111111) : Colors.white;
+  static Color get bg => isDark ? bgDark : bgLight;
+  static Color get surface => isDark ? surfaceDark : surfaceLight;
+  static Color get surfaceAlt => isDark ? surfaceAltDark : surfaceAltLight;
+  static Color get border => isDark ? borderDark : borderLight;
+  static Color get divider => isDark ? dividerDark : dividerLight;
+  static Color get textPrimary => isDark ? textPrimaryDark : textPrimaryLight;
+  static Color get textSecondary => isDark ? textSecondaryDark : textSecondaryLight;
+  static Color get textMuted => isDark ? textMutedDark : textMutedLight;
+  static Color get accent => isDark ? accentDark : accentLight;
+  static Color get positive => isDark ? positiveDark : positiveLight;
+  static Color get negative => isDark ? negativeDark : negativeLight;
+  static Color get positiveBg => isDark ? positiveBgDark : positiveBgLight;
+  static Color get negativeBg => isDark ? negativeBgDark : negativeBgLight;
+
   // ── Dark Palette ─────────────────────────────────────────
-  static const Color bg         = Color(0xFF0F1115);
-  static const Color surface    = Color(0xFF171A21);
-  static const Color surfaceAlt = Color(0xFF1E222B);
+  static const Color bgDark         = Color(0xFF0F1115);
+  static const Color surfaceDark    = Color(0xFF171A21);
+  static const Color surfaceAltDark = Color(0xFF1E222B);
 
-  static const Color border     = Color(0xFF2B313D);
-  static const Color divider    = Color(0xFF232833);
+  static const Color borderDark     = Color(0xFF2B313D);
+  static const Color dividerDark    = Color(0xFF232833);
 
-  static const Color textPrimary   = Color(0xFFF5F7FA);
-  static const Color textSecondary = Color(0xFFB0B7C3);
-  static const Color textMuted     = Color(0xFF8A93A3);
+  static const Color textPrimaryDark   = Color(0xFFF5F7FA);
+  static const Color textSecondaryDark = Color(0xFFB0B7C3);
+  static const Color textMutedDark     = Color(0xFF8A93A3);
 
-  static const Color accent    = Color(0xFF7C9EFF);
+  static const Color accentDark    = Color(0xFF7C9EFF);
   // Solid button fill: white text on it is 4.97:1 (WCAG AA).
   static const Color buttonFill = Color(0xFF3B66E6);
 
-  static const Color positive   = Color(0xFF7EE2A8);
-  static const Color negative   = Color(0xFFFF9B9B);
+  static const Color positiveDark   = Color(0xFF7EE2A8);
+  static const Color negativeDark   = Color(0xFFFF9B9B);
 
-  static const Color positiveBg = Color(0x1A7EE2A8);
-  static const Color negativeBg = Color(0x1AFF9B9B);
+  static const Color positiveBgDark = Color(0x1A7EE2A8);
+  static const Color negativeBgDark = Color(0x1AFF9B9B);
 
   // ── Shadows ──────────────────────────────────────────────
   static const List<BoxShadow> paperShadow = [
@@ -135,46 +154,60 @@ class AppTheme {
       );
 
   // ── Theme ────────────────────────────────────────────────
-  static ThemeData get dark => ThemeData(
+  static ThemeData get dark => _tvc(_darkBase, settleUpDark);
+  static ThemeData get light => _tvc(_lightBase, settleUpLight);
+
+  // Legacy per-app theme + the tvc_core tokens, motion and sheet theme the shared widgets read.
+  static ThemeData _tvc(ThemeData base, TvcPalette p) {
+    final t = tvcTheme(p);
+    return base.copyWith(
+      extensions: t.extensions.values,
+      pageTransitionsTheme: t.pageTransitionsTheme,
+      navigationBarTheme: t.navigationBarTheme,
+      floatingActionButtonTheme: t.floatingActionButtonTheme,
+    );
+  }
+
+  static ThemeData get _darkBase => ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: bg,
+        scaffoldBackgroundColor: bgDark,
 
         colorScheme: const ColorScheme.dark(
-          surface: surface,
-          primary: accent,
-          secondary: accent,
-          onPrimary: Colors.white,
-          onSurface: textPrimary,
-          outline: border,
-          outlineVariant: border,
+          surface: surfaceDark,
+          primary: accentDark,
+          secondary: accentDark,
+          onPrimary: Color(0xFF0B1F5C),
+          onSurface: textPrimaryDark,
+          outline: borderDark,
+          outlineVariant: borderDark,
         ),
 
         textTheme: _dmSans(ThemeData.dark().textTheme),
 
         appBarTheme: AppBarTheme(
-          backgroundColor: bg,
+          backgroundColor: bgDark,
           elevation: 0,
           centerTitle: false,
-          iconTheme: const IconThemeData(color: textSecondary),
-          titleTextStyle: headingLarge,
+          iconTheme: const IconThemeData(color: textSecondaryDark),
+          titleTextStyle: headingLarge.copyWith(color: textPrimaryDark),
         ),
 
         bottomNavigationBarTheme:
             const BottomNavigationBarThemeData(
-          backgroundColor: bg,
-          selectedItemColor: accent,
-          unselectedItemColor: textMuted,
+          backgroundColor: bgDark,
+          selectedItemColor: accentDark,
+          unselectedItemColor: textMutedDark,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
         ),
 
         dividerTheme: const DividerThemeData(
-          color: divider,
+          color: dividerDark,
           thickness: 1,
         ),
 
         cardTheme: CardThemeData(
-          color: surface,
+          color: surfaceDark,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -183,7 +216,7 @@ class AppTheme {
 
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: surfaceAlt,
+          fillColor: surfaceAltDark,
 
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -192,27 +225,27 @@ class AppTheme {
 
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: border),
+            borderSide: const BorderSide(color: borderDark),
           ),
 
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: border),
+            borderSide: const BorderSide(color: borderDark),
           ),
 
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(
-              color: accent,
+              color: accentDark,
               width: 1.4,
             ),
           ),
 
           hintStyle: bodyMedium.copyWith(
-            color: textMuted,
+            color: textMutedDark,
           ),
 
-          labelStyle: bodyMedium,
+          labelStyle: bodyMedium.copyWith(color: textSecondaryDark),
         ),
 
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -273,7 +306,7 @@ class AppTheme {
   static const Color textSecondaryLight = Color(0xFF4B5563);
   static const Color textMutedLight     = Color(0xFF6B7280);
 
-  static const Color accentLight    = Color(0xFF4F7CFF);
+  static const Color accentLight    = Color(0xFF2F5BD8);
 
   static const Color positiveLight   = Color(0xFF15803D);
   static const Color negativeLight   = Color(0xFFDC2626);
@@ -299,7 +332,7 @@ class AppTheme {
   ];
 
   // ── Light Theme ──────────────────────────────────────────
-  static ThemeData get light => ThemeData(
+  static ThemeData get _lightBase => ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: bgLight,
 

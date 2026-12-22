@@ -39,13 +39,13 @@ class ExpenseDetailScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
+                      child: Icon(Icons.arrow_back_ios_new_rounded,
                           color: AppTheme.textSecondary, size: 20),
                     ),
                     const Spacer(),
                     GestureDetector(
                       onTap: () => _confirmDelete(context, provider),
-                      child: const Icon(Icons.delete_outline_rounded,
+                      child: Icon(Icons.delete_outline_rounded,
                           color: AppTheme.textMuted, size: 22),
                     ),
                   ],

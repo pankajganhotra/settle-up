@@ -31,11 +31,11 @@ class GroupsScreen extends StatelessWidget {
                       child: Container(
                         width: 34,
                         height: 34,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppTheme.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.add,
+                        child: Icon(Icons.add,
                             color: AppTheme.textSecondary, size: 18),
                       ),
                     ),
@@ -82,14 +82,16 @@ class GroupsScreen extends StatelessWidget {
     );
   }
 
-  void _showCreateGroup(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _CreateGroupSheet(),
-    );
-  }
+  void _showCreateGroup(BuildContext context) => showCreateGroupSheet(context);
+}
+
+void showCreateGroupSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => const _CreateGroupSheet(),
+  );
 }
 
 // ── Group card ────────────────────────────────────────────────
@@ -124,7 +126,7 @@ class _GroupCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF222222),
+                    color: AppTheme.surfaceAlt,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
@@ -243,8 +245,8 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF181818),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(

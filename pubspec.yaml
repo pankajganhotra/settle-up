@@ -22,7 +22,7 @@ dependencies:
   tvc_core:
     git:
       url: https://github.com/pankajganhotra/tvc-core.git
-      ref: 6cd34ea9c2c332681b1af928b0af0718a154e4bf
+      ref: f78425f6f23646fc4423626deedada38d0afca31
       path: packages/tvc_core
 
   # UI / utilities
@@ -30,7 +30,7 @@ dependencies:
   intl: ^0.20.3
   uuid: ^4.3.3
   cached_network_image: ^3.3.1
-  flutter_slidable: ^3.1.0
+  flutter_slidable: ^5.2.0
   shimmer: ^3.0.0
   lottie: ^3.1.0
   url_launcher: ^6.3.1

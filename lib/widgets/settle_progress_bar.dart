@@ -13,8 +13,8 @@ class SettleProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value,
         minHeight: 4,
-        backgroundColor: const Color(0xFF222222),
-        valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
+        backgroundColor: AppTheme.surfaceAlt,
+        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accent),
       ),
     );
   }

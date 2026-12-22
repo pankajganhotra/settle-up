@@ -347,7 +347,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
                         child: OutlinedButton(
                           onPressed: _archive,
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppTheme.border),
+                            side: BorderSide(color: AppTheme.border),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14)),
                           ),

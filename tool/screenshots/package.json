@@ -1,0 +1,16 @@
+{
+  "name": "settle-up-screenshots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "390dp Home + add-expense screenshots against Auth/Firestore emulators",
+  "scripts": {
+    "build:web": "cd ../.. && flutter build web --no-wasm-dry-run --dart-define=USE_FIREBASE_EMULATORS=true",
+    "shots": "firebase emulators:exec --only auth,firestore --project demo-settleup --config ../../firebase.json \"SCHEME=dark playwright test && SCHEME=light playwright test\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "20.17.6",
+    "typescript": "5.6.3"
+  }
+}

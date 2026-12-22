@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../theme.dart';
 
 class ExpenseIcon extends StatelessWidget {
   final String emoji;
@@ -12,7 +13,7 @@ class ExpenseIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFF222222),
+        color: AppTheme.surfaceAlt,
         borderRadius: BorderRadius.circular(size * 0.27),
       ),
       alignment: Alignment.center,

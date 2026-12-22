@@ -31,7 +31,7 @@ class SegmentControl extends StatelessWidget {
                 duration: const Duration(milliseconds: 150),
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: active ? const Color(0xFF2C2C2C) : Colors.transparent,
+                  color: active ? AppTheme.surfaceAlt : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,

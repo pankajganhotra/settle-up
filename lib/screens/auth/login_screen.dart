@@ -124,12 +124,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 28),
                 Row(children: [
-                  const Expanded(child: Divider(color: AppTheme.divider)),
+                  Expanded(child: Divider(color: AppTheme.divider)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text('or use email', style: AppTheme.labelSmall),
                   ),
-                  const Expanded(child: Divider(color: AppTheme.divider)),
+                  Expanded(child: Divider(color: AppTheme.divider)),
                 ]),
                 const SizedBox(height: 28),
                 if (_creating) ...[

@@ -173,21 +173,16 @@ class _ActivityCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (expense.groupName != null) ...[
-                        GroupTag(label: expense.groupName!),
-                        const SizedBox(width: 6),
-                      ],
-                      Flexible(
-                        child: Text(
-                          'Paid by $paidBy',
-                          style: AppTheme.labelSmall,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Paid by $paidBy',
+                    style: AppTheme.labelSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  if (expense.groupName != null) ...[
+                    const SizedBox(height: 4),
+                    GroupTag(label: expense.groupName!),
+                  ],
                 ],
               ),
             ),

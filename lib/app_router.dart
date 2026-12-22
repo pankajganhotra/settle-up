@@ -98,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
                 final opacity = ((_ctrl.value - 0.75) * 4).clamp(0.0, 1.0);
                 return Opacity(
                   opacity: opacity,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(

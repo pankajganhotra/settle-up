@@ -36,7 +36,7 @@ class CurrencyDropdown extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.expand_more,
+            Icon(Icons.expand_more,
                 size: 16, color: AppTheme.textSecondary),
           ],
         ),
@@ -50,8 +50,8 @@ class CurrencyDropdown extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheet) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF202020),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceAlt,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         constraints: BoxConstraints(

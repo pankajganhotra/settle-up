@@ -157,7 +157,7 @@ class _SettleScreenState extends State<SettleScreen> {
               border: Border.all(
                   color: AppTheme.positive.withValues(alpha: 0.25), width: 1.5),
             ),
-            child: const Icon(Icons.check_rounded,
+            child: Icon(Icons.check_rounded,
                 color: AppTheme.positive, size: 40),
           ),
           const SizedBox(height: 20),
@@ -247,7 +247,7 @@ class _SettleScreenState extends State<SettleScreen> {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.arrow_back_ios_new_rounded,
+                child: Icon(Icons.arrow_back_ios_new_rounded,
                     color: AppTheme.textSecondary, size: 20),
               ),
               const Spacer(),
@@ -439,10 +439,10 @@ class _ThirdPartyWhoRow extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const Icon(Icons.arrow_forward_rounded,
+                Icon(Icons.arrow_forward_rounded,
                     color: AppTheme.textMuted, size: 18),
                 Text(formatAmount(amount, currency),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textSecondary,

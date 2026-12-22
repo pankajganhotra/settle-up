@@ -190,7 +190,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                               ],
                               style:
                                   AppTheme.displayLarge.copyWith(fontSize: 48),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: '0.00',
                                 border: InputBorder.none,
                                 filled: false,
@@ -242,6 +242,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                       key: ValueKey(
                           '${_splitType.name}-${_amount.toStringAsFixed(2)}'),
                       amount: _amount,
+                      currency: _currency,
                       payerId: me,
                       allNonPayerMemberIds: allNonPayers,
                       initialSplitType: _splitType,
@@ -295,8 +296,8 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF181818),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
