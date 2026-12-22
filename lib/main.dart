@@ -9,8 +9,6 @@ import 'app_router.dart';
 import 'providers/app_provider.dart';
 import 'firebase_options.dart';
 import 'widgets/web_frame.dart';
-import 'intro_pages.dart';
-import 'package:tvc_core/tvc_core.dart' show TvcOnboardingGate;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +41,7 @@ class SettleUpApp extends StatelessWidget {
           darkTheme: AppTheme.dark,
           themeMode: provider.themeMode,
           builder: (_, child) => WebFrame(child: child ?? const SizedBox.shrink()),
-          home: const TvcOnboardingGate(pages: introPages, child: AppRouter()),
+          home: const AppRouter(),
         ),
       ),
     );

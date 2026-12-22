@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart' as fm show TextTheme;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tvc_core/tvc_core.dart' show TvcPalette, tvcTheme;
+import 'palette.dart';
 
 // TVC readable-type rule: no UI text under 16px.
 TextStyle? _min16(TextStyle? s) =>
@@ -135,7 +137,21 @@ class AppTheme {
       );
 
   // ── Theme ────────────────────────────────────────────────
-  static ThemeData get dark => ThemeData(
+  static ThemeData get dark => _tvc(_darkBase, settleUpDark);
+  static ThemeData get light => _tvc(_lightBase, settleUpLight);
+
+  // Legacy per-app theme + the tvc_core tokens, motion and sheet theme the shared widgets read.
+  static ThemeData _tvc(ThemeData base, TvcPalette p) {
+    final t = tvcTheme(p);
+    return base.copyWith(
+      extensions: t.extensions.values,
+      pageTransitionsTheme: t.pageTransitionsTheme,
+      navigationBarTheme: t.navigationBarTheme,
+      floatingActionButtonTheme: t.floatingActionButtonTheme,
+    );
+  }
+
+  static ThemeData get _darkBase => ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
 
@@ -299,7 +315,7 @@ class AppTheme {
   ];
 
   // ── Light Theme ──────────────────────────────────────────
-  static ThemeData get light => ThemeData(
+  static ThemeData get _lightBase => ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: bgLight,
 

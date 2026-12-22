@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// Curated list of currencies the app supports for expense entry.
 class CurrencyOption {
   final String code; // ISO 4217 — e.g. 'INR'
@@ -33,11 +35,17 @@ String currencySymbol(String code) {
   return code;
 }
 
+String _grouped(double amount, String currency) {
+  // INR uses lakh/crore grouping (1,23,456.00); others use 1,234,567.00.
+  final f = NumberFormat('#,##0.00', currency == 'INR' ? 'en_IN' : 'en_US');
+  return f.format(amount);
+}
+
 String formatAmount(double amount, String currency) {
-  return '${currencySymbol(currency)}${amount.toStringAsFixed(2)}';
+  return '${currencySymbol(currency)}${_grouped(amount, currency)}';
 }
 
 String formatAmountSigned(double amount, String currency) {
   final sign = amount > 0.005 ? '+' : amount < -0.005 ? '-' : '';
-  return '$sign${currencySymbol(currency)}${amount.abs().toStringAsFixed(2)}';
+  return '$sign${currencySymbol(currency)}${_grouped(amount.abs(), currency)}';
 }

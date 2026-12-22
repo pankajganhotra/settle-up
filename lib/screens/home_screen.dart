@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:tvc_core/tvc_core.dart';
 import '../../theme.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
@@ -86,24 +87,25 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('NET BALANCE', style: AppTheme.sectionTitle),
-                        const SizedBox(height: 12),
-                        Text(
-                          formatAmountSigned(provider.netBalance, provider.defaultCurrency),
-                          style: AppTheme.displayLarge.copyWith(
-                            color: provider.netBalance > 0.005
-                                ? AppTheme.positive
-                                : provider.netBalance < -0.005
-                                    ? AppTheme.negative
-                                    : AppTheme.textPrimary,
-                          ),
+                        TvcHeroNumber(
+                          caption: provider.netBalance > 0.005
+                              ? 'Overall, you are owed'
+                              : provider.netBalance < -0.005
+                                  ? 'Overall, you owe'
+                                  : 'You are all settled up',
+                          value: formatAmount(provider.netBalance.abs(), provider.defaultCurrency),
+                          deltaPositive: provider.netBalance > 0.005
+                              ? true
+                              : provider.netBalance < -0.005
+                                  ? false
+                                  : null,
                         ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
                             Expanded(
                               child: _MiniBalanceTile(
-                                label: 'OWED TO YOU',
+                                label: 'Owed to you',
                                 amount: provider.totalOwedToMe,
                                 color: AppTheme.positiveBg,
                                 textColor: AppTheme.positive,
@@ -120,7 +122,7 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _MiniBalanceTile(
-                                label: 'YOU OWE',
+                                label: 'You owe',
                                 amount: provider.totalIOwe.abs(),
                                 color: AppTheme.negativeBg,
                                 textColor: AppTheme.negative,
@@ -210,42 +212,28 @@ class HomeScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 4),
                       child: Column(
-                        children: List.generate(recentItems.length, (i) {
-                          final item = recentItems[i];
-                          final Widget row;
-                          if (item is Settlement) {
-                            row = _SettlementRow(
-                              settlement: item,
-                              currentUserId: userId,
-                            );
-                          } else {
-                            final e = item as Expense;
-                            row = ExpenseSlidable(
-                              expense: e,
-                              child: Container(
-                                color: AppTheme.surface,
-                                child: _ExpenseRow(
-                                  expense: e,
-                                  userId: userId,
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          ExpenseDetailScreen(expense: e),
+                        children: [
+                          for (final item in recentItems)
+                            if (item is Settlement)
+                              _SettlementRow(settlement: item, currentUserId: userId)
+                            else
+                              ExpenseSlidable(
+                                expense: item as Expense,
+                                child: Container(
+                                  color: AppTheme.surface,
+                                  child: _ExpenseRow(
+                                    expense: item,
+                                    userId: userId,
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ExpenseDetailScreen(expense: item),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            );
-                          }
-                          return Column(
-                            children: [
-                              row,
-                              if (i < recentItems.length - 1)
-                                const Divider(height: 1),
-                            ],
-                          );
-                        }),
+                        ],
                       ),
                     ),
                   ),
@@ -312,7 +300,7 @@ class _MiniBalanceTile extends StatelessWidget {
               Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 16)),
               const SizedBox(height: 4),
               Text(
-                '\$${amount.toStringAsFixed(2)}',
+                formatAmount(amount, context.watch<AppProvider>().defaultCurrency),
                 style: TextStyle(
                   color: textColor,
                   fontSize: 18,
