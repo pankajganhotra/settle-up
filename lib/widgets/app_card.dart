@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../theme.dart';
+import '../palette.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
@@ -21,7 +21,7 @@ class AppCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppTheme.surface,
+          color: context.suCard,
           borderRadius: BorderRadius.circular(radius),
         ),
         padding: padding ?? const EdgeInsets.all(16),

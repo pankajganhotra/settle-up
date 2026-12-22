@@ -29,7 +29,7 @@ class AmountText extends StatelessWidget {
     final isPos = amount >= 0;
     final sign = showSign ? (isPos ? '+' : '-') : '';
     return Text(
-      '$sign${currencySymbol(ccy)}${amount.abs().toStringAsFixed(2)}',
+      '$sign${formatAmount(amount.abs(), ccy)}',
       style: TextStyle(
         color: amount.abs() < 0.01
             ? AppTheme.textMuted
