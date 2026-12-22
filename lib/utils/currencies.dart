@@ -37,7 +37,7 @@ String currencySymbol(String code) {
 
 String _grouped(double amount, String currency) {
   // INR uses lakh/crore grouping (1,23,456.00); others use 1,234,567.00.
-  final f = NumberFormat('#,##0.00', currency == 'INR' ? 'en_IN' : 'en_US');
+  final f = NumberFormat(currency == 'INR' ? '#,##,##0.00' : '#,##0.00', 'en_US');
   return f.format(amount);
 }
 
