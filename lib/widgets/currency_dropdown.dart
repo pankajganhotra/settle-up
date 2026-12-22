@@ -36,7 +36,7 @@ class CurrencyDropdown extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.expand_more,
+            Icon(Icons.expand_more,
                 size: 16, color: AppTheme.textSecondary),
           ],
         ),

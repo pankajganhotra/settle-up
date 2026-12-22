@@ -710,7 +710,7 @@ class _SplitEditorState extends State<SplitEditor> {
         padding: const EdgeInsets.only(top: 12),
         child: Row(
           children: [
-            const Icon(Icons.check_circle_rounded,
+            Icon(Icons.check_circle_rounded,
                 size: 16, color: AppTheme.positive),
             const SizedBox(width: 6),
             Text('All set',
@@ -731,7 +731,7 @@ class _SplitEditorState extends State<SplitEditor> {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded,
+          Icon(Icons.info_outline_rounded,
               size: 16, color: AppTheme.negative),
           const SizedBox(width: 6),
           Text(label,

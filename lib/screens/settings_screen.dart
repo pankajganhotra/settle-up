@@ -30,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
+                      child: Icon(Icons.arrow_back_ios_new_rounded,
                           color: AppTheme.textSecondary, size: 20),
                     ),
                     const SizedBox(width: 14),
@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           IconButton(
                             tooltip: 'Edit phone number',
-                            icon: const Icon(Icons.edit_outlined,
+                            icon: Icon(Icons.edit_outlined,
                                 color: AppTheme.textSecondary, size: 20),
                             onPressed: () => _editPhone(context, user?.phoneNumber ?? ''),
                           ),
@@ -162,7 +162,7 @@ class SettingsScreen extends StatelessWidget {
                                   color: AppTheme.surfaceAlt,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.currency_exchange_rounded,
                                   color: AppTheme.textSecondary,
                                   size: 20,

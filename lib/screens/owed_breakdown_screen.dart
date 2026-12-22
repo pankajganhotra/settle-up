@@ -42,7 +42,7 @@ class OwedBreakdownScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.arrow_back_ios_new_rounded,
+                    child: Icon(Icons.arrow_back_ios_new_rounded,
                         color: AppTheme.textSecondary, size: 20),
                   ),
                   const Spacer(),

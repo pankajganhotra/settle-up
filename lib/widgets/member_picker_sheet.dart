@@ -198,7 +198,7 @@ class _MemberPickerSheetState extends State<MemberPickerSheet> {
             height: 18,
             child: _searching
                 ? Row(children: [
-                    const SizedBox(
+                    SizedBox(
                         width: 12,
                         height: 12,
                         child: CircularProgressIndicator(

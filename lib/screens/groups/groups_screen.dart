@@ -31,11 +31,11 @@ class GroupsScreen extends StatelessWidget {
                       child: Container(
                         width: 34,
                         height: 34,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppTheme.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.add,
+                        child: Icon(Icons.add,
                             color: AppTheme.textSecondary, size: 18),
                       ),
                     ),

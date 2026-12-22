@@ -14,7 +14,7 @@ class SettleProgressBar extends StatelessWidget {
         value: value,
         minHeight: 4,
         backgroundColor: const Color(0xFF222222),
-        valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.accent),
+        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accent),
       ),
     );
   }

@@ -20,7 +20,7 @@ class DateTimeLead extends StatelessWidget {
         children: [
           Text(
             DateFormat('MMM d').format(dateTime),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textSecondary,
@@ -31,7 +31,7 @@ class DateTimeLead extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             DateFormat('h:mm a').format(dateTime),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               color: AppTheme.textMuted,
               letterSpacing: 0,

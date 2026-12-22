@@ -40,10 +40,38 @@ class SettleUpApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: provider.themeMode,
-          builder: (_, child) => WebFrame(child: child ?? const SizedBox.shrink()),
+          builder: (_, child) => _BrightnessSync(child: WebFrame(child: child ?? const SizedBox.shrink())),
           home: const AppRouter(),
         ),
       ),
     );
+  }
+}
+
+/// Feeds the active brightness to [AppTheme]'s colour getters and, when it flips,
+/// rebuilds the whole tree once so widgets that read them pick up the change.
+class _BrightnessSync extends StatefulWidget {
+  const _BrightnessSync({required this.child});
+  final Widget child;
+  @override
+  State<_BrightnessSync> createState() => _BrightnessSyncState();
+}
+
+class _BrightnessSyncState extends State<_BrightnessSync> {
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (dark != AppTheme.isDark) {
+      AppTheme.isDark = dark;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        void mark(Element e) {
+          e.markNeedsBuild();
+          e.visitChildren(mark);
+        }
+        (context as Element).visitChildren(mark);
+      });
+    }
+    return widget.child;
   }
 }

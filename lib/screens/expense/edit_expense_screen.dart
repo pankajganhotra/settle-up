@@ -190,7 +190,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                               ],
                               style:
                                   AppTheme.displayLarge.copyWith(fontSize: 48),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: '0.00',
                                 border: InputBorder.none,
                                 filled: false,

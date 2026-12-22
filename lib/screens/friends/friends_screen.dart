@@ -56,7 +56,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         decoration: BoxDecoration(
                           color: AppTheme.surface, shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.person_add_outlined,
+                        child: Icon(Icons.person_add_outlined,
                             color: AppTheme.textSecondary, size: 18),
                       ),
                     ),
