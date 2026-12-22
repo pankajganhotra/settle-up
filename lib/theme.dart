@@ -172,7 +172,7 @@ class AppTheme {
         scaffoldBackgroundColor: bgDark,
 
         colorScheme: const ColorScheme.dark(
-          surfaceDark: surfaceDark,
+          surface: surfaceDark,
           primary: accentDark,
           secondary: accentDark,
           onPrimary: Colors.white,
@@ -222,7 +222,7 @@ class AppTheme {
             vertical: 14,
           ),
 
-          borderDark: OutlineInputBorder(
+          border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: borderDark),
           ),
