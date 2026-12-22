@@ -82,14 +82,16 @@ class GroupsScreen extends StatelessWidget {
     );
   }
 
-  void _showCreateGroup(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _CreateGroupSheet(),
-    );
-  }
+  void _showCreateGroup(BuildContext context) => showCreateGroupSheet(context);
+}
+
+void showCreateGroupSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => const _CreateGroupSheet(),
+  );
 }
 
 // ── Group card ────────────────────────────────────────────────

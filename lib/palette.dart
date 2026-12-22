@@ -27,3 +27,13 @@ const settleUpDark = TvcPalette(
   error: Color(0xFFFFB4AB), onError: Color(0xFF690005),
   positive: Color(0xFF7EE2A8), info: Color(0xFF9DB4FF),
 );
+
+/// Theme-aware neutrals, so screens follow light/dark instead of the dark-only AppTheme constants.
+extension SuColors on BuildContext {
+  ColorScheme get _cs => Theme.of(this).colorScheme;
+  Color get suBg => _cs.surface;
+  Color get suCard => _cs.surfaceContainerLow;
+  Color get suBorder => _cs.outlineVariant;
+  Color get suText => _cs.onSurface;
+  Color get suMuted => _cs.onSurfaceVariant;
+}

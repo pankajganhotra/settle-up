@@ -9,7 +9,7 @@ import '../../../widgets/common_widgets.dart';
 import '../../../widgets/currency_dropdown.dart';
 import '../../../widgets/expense_slidable.dart';
 import '../../../utils/currencies.dart';
-import '../expense/add_expense_screen.dart';
+import '../expense/add_expense_sheet.dart';
 import '../settle_screen.dart';
 import '../expense/expense_detail_screen.dart';
 import 'edit_group_screen.dart';
@@ -75,12 +75,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       floatingActionButton: ScaleTransition(
         scale: CurvedAnimation(parent: _fabCtrl, curve: Curves.easeOutBack),
         child: FloatingActionButton.extended(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddExpenseScreen(preselectedGroup: group),
-            ),
-          ),
+          onPressed: () => showAddExpenseSheet(context, preselectedGroup: group),
           backgroundColor: AppTheme.accent,
           foregroundColor: const Color(0xFF111111),
           icon: const Icon(Icons.add_rounded),

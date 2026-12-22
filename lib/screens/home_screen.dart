@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:tvc_core/tvc_core.dart';
 import '../../theme.dart';
+import '../../palette.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
 import '../../widgets/common_widgets.dart';
@@ -12,6 +13,8 @@ import './expense/expense_detail_screen.dart';
 import 'owed_breakdown_screen.dart';
 import 'shell_screen.dart';
 import 'settings_screen.dart';
+import 'expense/add_expense_sheet.dart';
+import 'groups/groups_screen.dart' show showCreateGroupSheet;
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -22,12 +25,12 @@ class HomeScreen extends StatelessWidget {
     final user = provider.currentUser;
 
     return Scaffold(
-      backgroundColor: AppTheme.bg,
+      backgroundColor: context.suBg,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: provider.refreshBalances,
           color: AppTheme.accent,
-          backgroundColor: AppTheme.surface,
+          backgroundColor: context.suCard,
           child: CustomScrollView(
             slivers: [
               // ── Header ──────────────────────────────────
@@ -43,12 +46,12 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               _greeting(),
-                              style: AppTheme.labelSmall.copyWith(fontSize: 16),
+                              style: AppTheme.labelSmall.copyWith(color: context.suMuted).copyWith(fontSize: 16),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               user?.name.split(' ').first ?? 'Friend',
-                              style: AppTheme.headingLarge,
+                              style: AppTheme.headingLarge.copyWith(color: context.suText),
                             ),
                           ],
                         ),
@@ -64,12 +67,12 @@ class HomeScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: AppTheme.surface,
+                            color: context.suCard,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.settings_outlined,
-                            color: AppTheme.textSecondary,
+                            color: context.suMuted,
                             size: 20,
                           ),
                         ),
@@ -140,6 +143,33 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ),
+
+              // ── Quick actions ────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _QuickAction(
+                        icon: Icons.add_rounded,
+                        label: 'Add expense',
+                        onTap: () => showAddExpenseSheet(context),
+                      ),
+                      _QuickAction(
+                        icon: Icons.handshake_outlined,
+                        label: 'Settle up',
+                        onTap: () => ShellScreen.tabIndex.value = 2,
+                      ),
+                      _QuickAction(
+                        icon: Icons.group_add_outlined,
+                        label: 'New group',
+                        onTap: () => showCreateGroupSheet(context),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -220,7 +250,7 @@ class HomeScreen extends StatelessWidget {
                               ExpenseSlidable(
                                 expense: item as Expense,
                                 child: Container(
-                                  color: AppTheme.surface,
+                                  color: context.suCard,
                                   child: _ExpenseRow(
                                     expense: item,
                                     userId: userId,
@@ -297,7 +327,7 @@ class _MiniBalanceTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTheme.labelSmall.copyWith(fontSize: 16)),
+              Text(label, style: AppTheme.labelSmall.copyWith(color: context.suMuted).copyWith(fontSize: 16)),
               const SizedBox(height: 4),
               Text(
                 formatAmount(amount, context.watch<AppProvider>().defaultCurrency),
@@ -330,9 +360,9 @@ class _QuickSettleCard extends StatelessWidget {
         width: 120,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppTheme.surface,
+          color: context.suCard,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppTheme.border),
+          border: Border.all(color: context.suBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,7 +371,7 @@ class _QuickSettleCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               friendBalance.user.name.split(' ').first,
-              style: AppTheme.bodyMedium.copyWith(fontSize: 16, color: AppTheme.textSecondary),
+              style: AppTheme.bodyMedium.copyWith(fontSize: 16, color: context.suMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -386,7 +416,7 @@ class _ExpenseRow extends StatelessWidget {
                 children: [
                   Text(
                     expense.title,
-                    style: AppTheme.bodyLarge.copyWith(
+                    style: AppTheme.bodyLarge.copyWith(color: context.suText).copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -452,12 +482,12 @@ class _SettlementRow extends StatelessWidget {
               children: [
                 Text(
                   isSender ? 'You paid $otherName' : '$otherName paid you',
-                  style: AppTheme.bodyLarge
+                  style: AppTheme.bodyLarge.copyWith(color: context.suText)
                       .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
-                Text('Marked as paid', style: AppTheme.labelSmall),
+                Text('Marked as paid', style: AppTheme.labelSmall.copyWith(color: context.suMuted)),
               ],
             ),
           ),
@@ -472,6 +502,46 @@ class _SettlementRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: () {
+          TvcHaptics.play(TvcHaptic.selection);
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+                child: Icon(icon, color: cs.onPrimaryContainer),
+              ),
+              const SizedBox(height: 6),
+              Text(label, style: AppTheme.labelSmall.copyWith(color: context.suMuted, fontSize: 16)),
+            ],
+          ),
+        ),
       ),
     );
   }

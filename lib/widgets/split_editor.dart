@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme.dart';
+import '../utils/currencies.dart';
 import '../utils/split_calculator.dart';
 import 'app_card.dart';
 import 'avatar.dart';
@@ -22,6 +23,7 @@ import 'segment_control.dart';
 /// length > 1 when the user has toggled additional payers.
 class SplitEditor extends StatefulWidget {
   final double amount;
+  final String currency;
   final String payerId;
   final List<String> allNonPayerMemberIds;
   final SplitType initialSplitType;
@@ -53,6 +55,7 @@ class SplitEditor extends StatefulWidget {
   const SplitEditor({
     super.key,
     required this.amount,
+    this.currency = kDefaultCurrency,
     required this.payerId,
     required this.allNonPayerMemberIds,
     required this.initialSplitType,
@@ -221,8 +224,8 @@ class _SplitEditorState extends State<SplitEditor> {
             splits: const [],
             remaining: paidRemaining,
             errorMessage: paidRemaining > 0
-                ? 'Paid amounts \$${paidRemaining.abs().toStringAsFixed(2)} short'
-                : 'Paid amounts \$${paidRemaining.abs().toStringAsFixed(2)} over',
+                ? 'Paid amounts ${formatAmount(paidRemaining.abs(), widget.currency)} short'
+                : 'Paid amounts ${formatAmount(paidRemaining.abs(), widget.currency)} over',
           ),
           paidByShares: shares,
         );
@@ -465,8 +468,8 @@ class _SplitEditorState extends State<SplitEditor> {
                             if (showAmount)
                               Text(
                                 selected
-                                    ? '\$${splitAmountFor(memberId).toStringAsFixed(2)}'
-                                    : '\$${perPersonEqually.toStringAsFixed(2)}',
+                                    ? formatAmount(splitAmountFor(memberId), widget.currency)
+                                    : formatAmount(perPersonEqually, widget.currency),
                                 style: AppTheme.bodyMedium.copyWith(
                                   fontWeight: FontWeight.w500,
                                   color: selected
@@ -492,7 +495,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                         ? '25'
                                         : '0',
                                     suffixText:
-                                        _splitType == SplitType.percent ? '%' : '\$',
+                                        _splitType == SplitType.percent ? '%' : currencySymbol(widget.currency),
                                     contentPadding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 8),
                                     hintStyle: AppTheme.bodyMedium
@@ -617,7 +620,7 @@ class _SplitEditorState extends State<SplitEditor> {
                                 ],
                                 decoration: InputDecoration(
                                   hintText: '0',
-                                  prefixText: '\$',
+                                  prefixText: currencySymbol(widget.currency),
                                   contentPadding:
                                       const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 8),
@@ -628,7 +631,7 @@ class _SplitEditorState extends State<SplitEditor> {
                             )
                           else if (!_isMultiPayer && _solePayerId == memberId)
                             Text(
-                              '\$${widget.amount.toStringAsFixed(2)}',
+                              formatAmount(widget.amount, widget.currency),
                               style: AppTheme.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w500,
                               ),
@@ -690,8 +693,8 @@ class _SplitEditorState extends State<SplitEditor> {
             ok
                 ? 'Paid amounts add up'
                 : remaining > 0
-                    ? '\$${remaining.toStringAsFixed(2)} of payments left to assign'
-                    : '\$${(-remaining).toStringAsFixed(2)} over',
+                    ? '${formatAmount(remaining, widget.currency)} of payments left to assign'
+                    : '${formatAmount(-remaining, widget.currency)} over',
             style: AppTheme.labelSmall.copyWith(
               color: ok ? AppTheme.positive : AppTheme.negative,
             ),
@@ -720,7 +723,7 @@ class _SplitEditorState extends State<SplitEditor> {
     final remaining = result.remaining;
     final formatted = isPercent
         ? '${remaining.abs().toStringAsFixed(2)}%'
-        : '\$${remaining.abs().toStringAsFixed(2)}';
+        : formatAmount(remaining.abs(), widget.currency);
     final label = remaining > 0
         ? '$formatted left to assign'
         : '$formatted over';

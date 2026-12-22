@@ -242,6 +242,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                       key: ValueKey(
                           '${_splitType.name}-${_amount.toStringAsFixed(2)}'),
                       amount: _amount,
+                      currency: _currency,
                       payerId: me,
                       allNonPayerMemberIds: allNonPayers,
                       initialSplitType: _splitType,

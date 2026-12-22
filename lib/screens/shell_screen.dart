@@ -4,7 +4,7 @@ import 'home_screen.dart';
 import 'groups/groups_screen.dart';
 import 'friends/friends_screen.dart';
 import 'activity_screen.dart';
-import './expense/add_expense_screen.dart';
+import './expense/add_expense_sheet.dart';
 
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
@@ -43,7 +43,7 @@ class _ShellScreenState extends State<ShellScreen> {
           tooltip: 'Add expense',
           onPressed: () {
             TvcHaptics.play(TvcHaptic.medium);
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddExpenseScreen(), fullscreenDialog: true));
+            showAddExpenseSheet(context);
           },
         ),
       ),
