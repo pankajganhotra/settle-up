@@ -319,8 +319,8 @@ class _FriendDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final fb = friendBalance;
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF181818),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),

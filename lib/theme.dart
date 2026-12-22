@@ -51,6 +51,7 @@ TextTheme _dmSans(TextTheme base) {
 class AppTheme {
   // Brightness-aware colours: set by SettleUpApp's builder, screens rebuild on change.
   static bool isDark = true;
+  static Color get onAccent => isDark ? const Color(0xFF111111) : Colors.white;
   static Color get bg => isDark ? bgDark : bgLight;
   static Color get surface => isDark ? surfaceDark : surfaceLight;
   static Color get surfaceAlt => isDark ? surfaceAltDark : surfaceAltLight;

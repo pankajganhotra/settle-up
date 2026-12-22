@@ -516,8 +516,8 @@ class _SplitEditorState extends State<SplitEditor> {
                                 color: selected ? AppTheme.accent : Colors.transparent,
                               ),
                               child: selected
-                                  ? const Icon(Icons.check,
-                                      size: 12, color: Color(0xFF111111))
+                                  ? Icon(Icons.check,
+                                      size: 12, color: AppTheme.onAccent)
                                   : null,
                             ),
                           ],
@@ -654,9 +654,9 @@ class _SplitEditorState extends State<SplitEditor> {
                                   : Colors.transparent,
                             ),
                             child: selected
-                                ? const Icon(Icons.check,
+                                ? Icon(Icons.check,
                                     size: 12,
-                                    color: Color(0xFF111111))
+                                    color: AppTheme.onAccent)
                                 : null,
                           ),
                         ],

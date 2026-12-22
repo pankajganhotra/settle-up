@@ -77,7 +77,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
         child: FloatingActionButton.extended(
           onPressed: () => showAddExpenseSheet(context, preselectedGroup: group),
           backgroundColor: AppTheme.accent,
-          foregroundColor: const Color(0xFF111111),
+          foregroundColor: AppTheme.onAccent,
           icon: const Icon(Icons.add_rounded),
           label: const Text('Add expense'),
         ),

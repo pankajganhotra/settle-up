@@ -43,7 +43,7 @@ class ConfirmSheet extends StatelessWidget {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: btnColor,
-                foregroundColor: const Color(0xFF111111),
+                foregroundColor: AppTheme.onAccent,
               ),
               onPressed: () => Navigator.pop(context, true),
               child: Text(confirmLabel),
