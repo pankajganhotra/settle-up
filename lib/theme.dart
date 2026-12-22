@@ -176,7 +176,7 @@ class AppTheme {
           surface: surfaceDark,
           primary: accentDark,
           secondary: accentDark,
-          onPrimary: Colors.white,
+          onPrimary: Color(0xFF0B1F5C),
           onSurface: textPrimaryDark,
           outline: borderDark,
           outlineVariant: borderDark,
