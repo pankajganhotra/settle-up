@@ -1,12 +1,9 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:tvc_core/tvc_core.dart';
 import '../../models/models.dart';
-import '../../palette.dart';
 import '../../providers/app_provider.dart';
-import '../../theme.dart';
 import '../../utils/currencies.dart';
 import '../../utils/split_calculator.dart';
 import '../../widgets/currency_dropdown.dart';
