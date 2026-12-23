@@ -9,8 +9,8 @@ class DateTimeLead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 46,
-      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+      constraints: const BoxConstraints(minWidth: 64),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       decoration: BoxDecoration(
         color: AppTheme.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
@@ -21,22 +21,26 @@ class DateTimeLead extends StatelessWidget {
           Text(
             DateFormat('MMM d').format(dateTime),
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTheme.textSecondary,
               letterSpacing: 0,
             ),
             textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
           ),
           const SizedBox(height: 3),
           Text(
             DateFormat('h:mm a').format(dateTime),
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 13,
               color: AppTheme.textMuted,
               letterSpacing: 0,
             ),
             textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
           ),
         ],
       ),

@@ -184,7 +184,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 110,
+                    height: 132 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -240,7 +240,7 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: AppCard(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
+                          horizontal: 16, vertical: 4),
                       child: Column(
                         children: [
                           for (final item in recentItems)
@@ -357,8 +357,8 @@ class _QuickSettleCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 120,
-        padding: const EdgeInsets.all(14),
+        width: 148,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.suCard,
           borderRadius: BorderRadius.circular(14),
@@ -367,16 +367,20 @@ class _QuickSettleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            UserAvatar(initials: friendBalance.user.initials, size: 32),
-            const SizedBox(height: 8),
+            UserAvatar(initials: friendBalance.user.initials, size: 40),
+            const SizedBox(height: 10),
             Text(
               friendBalance.user.name.split(' ').first,
               style: AppTheme.bodyMedium.copyWith(fontSize: 16, color: context.suMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
-            AmountText(amount: friendBalance.balance, fontSize: 16),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AmountText(amount: friendBalance.balance, fontSize: 16),
+            ),
           ],
         ),
       ),
@@ -402,12 +406,12 @@ class _ExpenseRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             DateTimeLead(expense.createdAt),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             ExpenseIcon(emoji: expense.emoji),
             const SizedBox(width: 10),
             Expanded(
@@ -429,7 +433,7 @@ class _ExpenseRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             AmountText(amount: share),
           ],
         ),
@@ -454,15 +458,15 @@ class _SettlementRow extends StatelessWidget {
         ? (settlement.toUserName ?? 'someone')
         : (settlement.fromUserName ?? 'someone');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           DateTimeLead(settlement.date),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Container(
-            width: 38,
-            height: 38,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
               borderRadius: BorderRadius.circular(10),
@@ -491,8 +495,10 @@ class _SettlementRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Text(
+            maxLines: 1,
+            softWrap: false,
             formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,
