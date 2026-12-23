@@ -152,7 +152,7 @@ class HomeScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _QuickAction(
                         icon: Icons.add_rounded,
@@ -184,7 +184,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 110,
+                    height: 132 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -240,7 +240,7 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: AppCard(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
+                          horizontal: 16, vertical: 4),
                       child: Column(
                         children: [
                           for (final item in recentItems)
@@ -357,8 +357,8 @@ class _QuickSettleCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 120,
-        padding: const EdgeInsets.all(14),
+        width: 148,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.suCard,
           borderRadius: BorderRadius.circular(14),
@@ -367,16 +367,20 @@ class _QuickSettleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            UserAvatar(initials: friendBalance.user.initials, size: 32),
-            const SizedBox(height: 8),
+            UserAvatar(initials: friendBalance.user.initials, size: 40),
+            const SizedBox(height: 10),
             Text(
               friendBalance.user.name.split(' ').first,
               style: AppTheme.bodyMedium.copyWith(fontSize: 16, color: context.suMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
-            AmountText(amount: friendBalance.balance, fontSize: 16),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AmountText(amount: friendBalance.balance, fontSize: 16),
+            ),
           ],
         ),
       ),
@@ -402,37 +406,8 @@ class _ExpenseRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DateTimeLead(expense.createdAt),
-            const SizedBox(width: 10),
-            ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    expense.title,
-                    style: AppTheme.bodyLarge.copyWith(color: context.suText).copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (expense.groupName != null) ...[
-                    const SizedBox(height: 3),
-                    GroupTag(label: expense.groupName!),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            AmountText(amount: share),
-          ],
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: LedgerRow.expense(expense, share: share, groupName: expense.groupName),
       ),
     );
   }
@@ -454,55 +429,8 @@ class _SettlementRow extends StatelessWidget {
         ? (settlement.toUserName ?? 'someone')
         : (settlement.fromUserName ?? 'someone');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          DateTimeLead(settlement.date),
-          const SizedBox(width: 10),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isSender
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isSender ? 'You paid $otherName' : '$otherName paid you',
-                  style: AppTheme.bodyLarge.copyWith(color: context.suText)
-                      .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Text('Marked as paid', style: AppTheme.labelSmall.copyWith(color: context.suMuted)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
-            style: TextStyle(
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: LedgerRow.settlement(settlement, isSender: isSender, title: isSender ? 'You paid $otherName' : '$otherName paid you'),
     );
   }
 }
@@ -517,32 +445,39 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: label,
-      child: InkWell(
-        onTap: () {
-          TvcHaptics.play(TvcHaptic.selection);
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
-                child: Icon(icon, color: cs.onPrimaryContainer),
-              ),
-              const SizedBox(height: 6),
-              Text(label, style: AppTheme.labelSmall.copyWith(color: context.suMuted, fontSize: 16)),
-            ],
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: () {
+            TvcHaptics.play(TvcHaptic.selection);
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+                  child: Icon(icon, color: cs.onPrimaryContainer),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTheme.labelSmall.copyWith(color: context.suMuted, fontSize: 16),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
