@@ -148,7 +148,7 @@ class _ActivityCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(12),
@@ -157,9 +157,9 @@ class _ActivityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             DateTimeLead(expense.createdAt),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +186,7 @@ class _ActivityCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             AmountText(amount: share, fontSize: 16),
           ],
         ),
@@ -213,7 +213,7 @@ class _SettlementCard extends StatelessWidget {
         : (settlement.fromUserName ?? 'someone');
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -222,10 +222,10 @@ class _SettlementCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           DateTimeLead(settlement.date),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Container(
-            width: 38,
-            height: 38,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
               borderRadius: BorderRadius.circular(10),
@@ -238,7 +238,7 @@ class _SettlementCard extends StatelessWidget {
               size: 18,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,8 +259,10 @@ class _SettlementCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Text(
+            maxLines: 1,
+            softWrap: false,
             formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
             style: TextStyle(
               color: isSender ? AppTheme.negative : AppTheme.positive,

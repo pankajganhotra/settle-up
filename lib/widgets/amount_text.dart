@@ -29,6 +29,9 @@ class AmountText extends StatelessWidget {
     final isPos = amount >= 0;
     final sign = showSign ? (isPos ? '+' : '-') : '';
     return Text(
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
       '$sign${formatAmount(amount.abs(), ccy)}',
       style: TextStyle(
         color: amount.abs() < 0.01
