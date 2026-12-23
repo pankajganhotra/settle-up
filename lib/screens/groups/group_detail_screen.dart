@@ -495,56 +495,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
 
     final inner = Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          DateTimeLead(item.date),
-          const SizedBox(width: 10),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isSender
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              size: 17,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$fromName → $toName',
-                  style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text('Marked as paid', style: AppTheme.labelSmall),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            formatAmount(item.amount, context.read<AppProvider>().defaultCurrency),
-            style: TextStyle(
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
-      ),
+      child: LedgerRow.settlement(item, isSender: isSender, title: '$fromName → $toName'),
     );
 
     return Column(
@@ -596,41 +547,13 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       child: Container(
         color: AppTheme.surface,
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DateTimeLead(e.createdAt),
-            const SizedBox(width: 10),
-            ExpenseIcon(emoji: e.emoji),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    e.title,
-                    style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Paid by ${e.paidByLabel(
-                      currentUserId: currentUserId,
-                      resolveName: (id) =>
-                          context.read<AppProvider>().userById(id)?.name,
-                    )}',
-                    style: AppTheme.labelSmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            AmountText(amount: e.shareFor(currentUserId)),
-          ],
+        child: LedgerRow.expense(
+          e,
+          share: e.shareFor(currentUserId),
+          note: 'Paid by ${e.paidByLabel(
+            currentUserId: currentUserId,
+            resolveName: (id) => context.read<AppProvider>().userById(id)?.name,
+          )}',
         ),
       ),
     );

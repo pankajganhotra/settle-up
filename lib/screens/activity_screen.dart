@@ -5,7 +5,6 @@ import '../../providers/app_provider.dart';
 import '../../models/models.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/expense_slidable.dart';
-import '../../utils/currencies.dart';
 import './expense/expense_detail_screen.dart';
 
 class ActivityScreen extends StatefulWidget {
@@ -153,43 +152,7 @@ class _ActivityCard extends StatelessWidget {
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DateTimeLead(expense.createdAt),
-            const SizedBox(width: 12),
-            ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    expense.title,
-                    style: AppTheme.bodyLarge.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Paid by $paidBy',
-                    style: AppTheme.labelSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (expense.groupName != null) ...[
-                    const SizedBox(height: 4),
-                    GroupTag(label: expense.groupName!),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            AmountText(amount: share, fontSize: 16),
-          ],
-        ),
+        child: LedgerRow.expense(expense, share: share, note: 'Paid by $paidBy', groupName: expense.groupName),
       ),
     );
   }
@@ -218,61 +181,7 @@ class _SettlementCard extends StatelessWidget {
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          DateTimeLead(settlement.date),
-          const SizedBox(width: 12),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isSender
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isSender ? 'You paid $otherName' : '$otherName paid you',
-                  style: AppTheme.bodyLarge.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Marked as paid',
-                  style: AppTheme.labelSmall,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            maxLines: 1,
-            softWrap: false,
-            formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
-            style: TextStyle(
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
-      ),
+      child: LedgerRow.settlement(settlement, isSender: isSender, title: isSender ? 'You paid $otherName' : '$otherName paid you'),
     );
   }
 }
