@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- TVC-207 Settle Up premium spec. Render: mock.html?s=home|add|settle|group&dark=1&ts=2 (text scale). Figures = the screenshot seed (tool/screenshots/helpers/seed.ts). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{--ts:1;
+ --ground:#F3F5FA;--ink:#111622;--muted:#4C5566;--hair:#DCE1EB;
+ --stage:#1C3A9E;--stage-2:#2A4CC0;--on-stage:#FFFFFF;--on-stage-mute:#C9D5FF;
+ --cobalt:#2F5BD8;--on-cobalt:#fff;--mint:#17663F;--rose:#A12F4B;--chip:#E6EAF3;}
+.dark{--ground:#0B0E15;--ink:#F3F5FA;--muted:#A9B1C0;--hair:#232A38;
+ --stage:#14286E;--stage-2:#1D3897;--on-stage-mute:#B9C8FF;
+ --cobalt:#9DB4FF;--on-cobalt:#0B1F5C;--mint:#7EE2A8;--rose:#FF9EB3;--chip:#1A202C;}
+*{box-sizing:border-box;margin:0}button{font:inherit}
+body{width:390px;min-height:844px;background:var(--ground);color:var(--ink);font:400 calc(16px*var(--ts))/1.5 Inter,"Noto Color Emoji",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+.disp{font-family:'Bricolage Grotesque',Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pad{padding:0 24px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 24px 14px}
+.top .hi{font-size:calc(18px*var(--ts));font-weight:500}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:999px;color:var(--ink)}
+.icon svg{width:24px;height:24px}
+/* hero stage: inset, round, one deep colour */
+.stage{margin:0 12px;border-radius:36px;background:radial-gradient(120% 90% at 50% 0%,var(--stage-2),var(--stage) 70%);color:var(--on-stage);padding:8px 20px 24px;position:relative;overflow:hidden}
+.stage .fig{display:block;width:100%;height:auto}
+.stage .lab{color:var(--on-stage-mute);font-size:calc(16px*var(--ts));text-align:center;margin-top:-4px}
+.stage .big{font-size:calc(52px*var(--ts));font-weight:700;line-height:1.05;text-align:center;margin:4px 0 6px;overflow-wrap:anywhere}
+.stage .sub{text-align:center;color:var(--on-stage-mute);font-size:calc(16px*var(--ts))}
+.caps{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.cap{white-space:nowrap}
+.cap{min-height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:calc(17px*var(--ts));padding:12px 22px;border:0}
+.cap svg{width:20px;height:20px;flex:none}
+.cap.fill{background:#fff;color:#13256B;flex:1 1 auto}
+.cap.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);flex:0 1 auto}
+.cap.solid{background:var(--cobalt);color:var(--on-cobalt);width:100%}
+h2{font:600 calc(22px*var(--ts))/1.3 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.01em;margin:36px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2 a{font:500 calc(16px*var(--ts)) Inter,sans-serif;color:var(--cobalt);text-decoration:none}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--hair);min-height:64px}
+.row:last-child{border-bottom:0}
+.coin{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;font-weight:600;font-size:16px;flex:none;color:#fff}
+.who{flex:1;min-width:0}
+.who b{display:block;font-weight:600}
+.who span{color:var(--muted);font-size:calc(16px*var(--ts))}
+.amt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.amt small{display:block;font:inherit}.pos{color:var(--mint)}.neg{color:var(--rose)}
+.date{width:44px;flex:none;color:var(--muted);text-align:center;line-height:1.2;font-size:calc(16px*var(--ts))}
+.date b{display:block;color:var(--ink);font-size:calc(20px*var(--ts))}
+/* floating capsule nav */
+nav{position:fixed;left:16px;right:16px;bottom:16px;height:68px;border-radius:999px;background:var(--ink);color:var(--ground);display:flex;justify-content:space-around;align-items:center;padding:0 8px;box-shadow:0 12px 30px -10px rgba(10,16,40,.45)}
+.dark nav{background:#1A2030;color:#E8ECF4}
+nav i{font-style:normal;display:flex;flex-direction:column;align-items:center;font-size:13px;gap:2px;opacity:.7;min-width:64px}
+nav i svg{width:24px;height:24px}
+nav i.on{opacity:1;font-weight:600}
+nav i.on::after{content:"";width:5px;height:5px;border-radius:9px;background:currentColor;margin-top:2px}
+/* add expense */
+.sheet-h{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0 24px}
+.sheet-h b{font-weight:600;font-size:calc(18px*var(--ts))}
+.amount{display:flex;justify-content:center;align-items:baseline;gap:6px;margin:40px 0 6px}
+.amount .cur{font-size:calc(32px*var(--ts));color:var(--muted)}
+.amount .n{font-size:calc(76px*var(--ts));font-weight:700;line-height:1}
+.caret{display:inline-block;width:3px;height:.8em;background:var(--cobalt);margin-left:4px;vertical-align:-4px}
+.hint{text-align:center;color:var(--muted)}
+.field{margin:36px 24px 0;border-bottom:1.5px solid var(--hair);padding:10px 0;display:flex;gap:12px;align-items:center;font-size:calc(18px*var(--ts))}
+.lbl{color:var(--muted);margin:28px 24px 10px;font-size:calc(16px*var(--ts))}
+.chips{display:flex;gap:10px;flex-wrap:wrap;padding:0 24px}
+.chip{border-radius:999px;padding:10px 18px;background:var(--chip);font-weight:500;min-height:48px;display:flex;align-items:center;gap:8px}
+.chip.on{background:var(--cobalt);color:var(--on-cobalt)}
+.people{display:flex;gap:18px;padding:0 24px;flex-wrap:wrap}
+.people div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:calc(16px*var(--ts))}
+.people .coin{width:56px;height:56px;font-size:18px;outline:3px solid var(--cobalt);outline-offset:3px}
+.people .off .coin{outline-color:transparent;opacity:.45}
+.dock{position:fixed;left:24px;right:24px;bottom:24px}
+/* settle */
+.pair{position:relative;margin:24px 12px 0}
+.settle-amt{text-align:center;margin-top:8px}
+.settle-amt .n{font-size:calc(56px*var(--ts));font-weight:700}
+.method{display:flex;gap:10px;padding:0 24px;flex-wrap:wrap}
+/* group */
+.ghead{padding:8px 24px 0}
+.ghead .e{font-size:40px}
+.ghead h1{font:700 calc(34px*var(--ts))/1.15 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em;margin-top:6px}
+.ghead p{color:var(--muted);margin-top:4px}
+.net{margin:24px 12px 0;border-radius:28px;background:var(--chip);padding:20px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:14px 0 10px;gap:3px}
+.legend{display:flex;justify-content:space-between;color:var(--muted);flex-wrap:wrap;gap:4px 12px}
+/* 200% text: rows stack, display numbers scale less and never break mid-number */
+.bigtext .stage .big{font-size:calc(52px*1.35);overflow-wrap:normal;white-space:nowrap;font-size:min(calc(52px*1.35),17vw)}
+.bigtext .row{flex-wrap:wrap;align-items:flex-start}.bigtext .row .who{flex:1 1 60%}.bigtext .row .amt{flex:1 0 100%;text-align:left;padding-left:58px}
+.bigtext .row .date{width:auto;flex:1 0 100%;text-align:left;display:flex;gap:6px;align-items:baseline}.bigtext .row .date b{display:inline}
+.bigtext .row .date~.amt{padding-left:0}.bigtext .amt small{display:inline}
+.bigtext nav{position:static;margin:24px 16px 0;height:auto;padding:10px 8px}.bigtext nav i{font-size:16px}.bigtext body{padding-bottom:16px}
+@media (prefers-reduced-motion:no-preference){.strand{stroke-dasharray:6 10;animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-32}}}
+</style></head><body>
+<script>
+const q=new URLSearchParams(location.search);if(q.get('dark'))document.documentElement.classList.add('dark');
+document.documentElement.style.setProperty('--ts',q.get('ts')||1);if(+q.get('ts')>1.5)document.documentElement.classList.add('bigtext');
+const S=q.get('s')||'home';
+const C={P:'#2F5BD8',R:'#B8572A',M:'#7A4CC2',K:'#16806A'};
+const coin=(l,c,extra='')=>`<span class="coin" style="background:${c}" ${extra}>${l}</span>`;
+const I={
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>',
+ grp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15 14.6c2.6-.3 4.8 1 5.5 4.4"/></svg>',
+ fr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>',
+ act:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'};
+const nav=on=>`<nav aria-label="Main">${[['home','Home'],['grp','Groups'],['fr','Friends'],['act','Activity']].map(([k,l])=>`<i class="${k===on?'on':''}">${I[k]}${l}</i>`).join('')}</nav>`;
+/* Hero figure "settle circle": friends on an arc, strands carry what each owes down to you. Own SVG, no external art. */
+const circle=(people,you='P')=>{const W=350,H=224,cx=W/2,cy=194;
+ const pts=people.map((p,i)=>{const a=Math.PI*(0.86-0.72*i/(people.length-1));return{...p,x:cx+138*Math.cos(a),y:cy-132*Math.sin(a)}});
+ return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${people.map(p=>p.n+' owes you '+p.a).join(', ')}">
+ ${pts.map(p=>{const dx=p.x-cx,dy=p.y-cy,L=Math.hypot(dx,dy),ex=cx+dx/L*30,ey=cy+dy/L*30,sx=p.x-dx/L*26,sy=p.y-dy/L*26,mx=(sx+ex)/2-dy/L*18,my=(sy+ey)/2+dx/L*18;return `<path class="strand" d="M${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}" fill="none" stroke="#9FF0C3" stroke-opacity=".9" stroke-width="${2+p.w*3}" stroke-linecap="round"/>`}).join('')}
+ ${pts.map(p=>`<g><circle cx="${p.x}" cy="${p.y}" r="24" fill="${p.c}" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="17" fill="#fff">${p.n[0]}</text>
+ <text x="${p.x}" y="${p.y-34}" text-anchor="middle" font-family="Inter" font-size="14" font-weight="500" fill="#DDE5FF">${p.n} ${p.a}</text></g>`).join('')}
+ <circle cx="${cx}" cy="${cy}" r="28" fill="#fff"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="19" fill="#13256B">${you}</text></svg>`};
+const screens={
+home:()=>`<div class="top"><span class="hi">Hi, Pankaj</span><span class="icon" aria-label="Settings">${I.gear}</span></div>
+<section class="stage">${circle([{n:'Rohan',a:'₹4,575',c:C.R,w:.76},{n:'Kabir',a:'₹6,000',c:C.K,w:1},{n:'Meera',a:'₹4,673',c:C.M,w:.78}])}
+<p class="lab">Overall, you are owed</p><p class="big disp">₹15,247.50</p><p class="sub">You owe nobody right now</p>
+<div class="caps"><button class="cap fill">${I.plus}Add expense</button><button class="cap line">${I.swap}Settle up</button></div></section>
+<div class="pad"><h2>People <a>See all</a></h2>
+<div class="row">${coin('K',C.K)}<div class="who"><b>Kabir</b><span>Goa trip</span></div><div class="amt pos"><small>owes you </small>₹6,000.00</div></div>
+<div class="row">${coin('M',C.M)}<div class="who"><b>Meera</b><span>Goa trip</span></div><div class="amt pos"><small>owes you </small>₹4,672.50</div></div>
+<div class="row">${coin('R',C.R)}<div class="who"><b>Rohan</b><span>Goa trip, Flat 4B</span></div><div class="amt pos"><small>owes you </small>₹4,575.00</div></div>
+<h2>Recent <a>See all</a></h2>
+<div class="row"><div class="date"><b>22</b>Dec</div><div class="who"><b>Groceries</b><span>Rohan paid ₹2,850 in Flat 4B</span></div><div class="amt neg">₹1,425</div></div>
+<div class="row"><div class="date"><b>21</b>Dec</div><div class="who"><b>Electricity bill</b><span>You paid ₹3,200 in Flat 4B</span></div><div class="amt pos">₹1,600</div></div></div>${nav('home')}`,
+add:()=>`<div class="sheet-h"><b>Add expense</b><span class="icon" aria-label="Close">${I.x}</span></div>
+<div class="amount"><span class="cur">₹</span><span class="n disp">1,850.5<span class="caret"></span></span></div><p class="hint">Split equally, ₹462.63 each</p>
+<div class="field">🍤<span>Beach shack lunch</span></div>
+<p class="lbl">Group</p><div class="chips"><span class="chip on">🏖️ Goa trip</span><span class="chip">🏠 Flat 4B</span><span class="chip">${I.plus.replace('<svg','<svg width="18" height="18"')} New</span></div>
+<p class="lbl">Split between</p><div class="people"><div>${coin('P',C.P)}You</div><div>${coin('R',C.R)}Rohan</div><div>${coin('M',C.M)}Meera</div><div>${coin('K',C.K)}Kabir</div></div>
+<div class="dock"><button class="cap solid">Next: who paid</button></div>`,
+settle:()=>`<div class="sheet-h"><span class="icon" aria-label="Back">${I.back}</span><b>Settle up</b><span style="width:44px"></span></div>
+<section class="stage" style="margin-top:16px;padding-top:28px">
+<svg class="fig" viewBox="0 0 350 120" role="img" aria-label="Kabir pays you 6,000 rupees"><path class="strand" d="M80 60 C 140 10, 210 10, 270 60" fill="none" stroke="#9FF0C3" stroke-width="5" stroke-linecap="round"/>
+<circle cx="70" cy="70" r="34" fill="${C.K}" stroke="#fff" stroke-width="3"/><text x="70" y="78" text-anchor="middle" font-family="Inter" font-weight="600" font-size="22" fill="#fff">K</text>
+<circle cx="280" cy="70" r="34" fill="#fff"/><text x="280" y="78" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#13256B">P</text>
+<text x="70" y="118" text-anchor="middle" font-family="Inter" font-size="15" fill="#DDE5FF">Kabir</text><text x="280" y="118" text-anchor="middle" font-family="Inter" font-size="15" fill="#DDE5FF">You</text></svg>
+<p class="lab" style="margin-top:14px">Kabir pays you</p><p class="big disp">₹6,000.00</p><p class="sub">Clears everything in Goa trip</p></section>
+<p class="lbl">Settle in</p><div class="method"><span class="chip on">🏖️ Goa trip</span><span class="chip">No group</span></div>
+<div class="pad"><h2>Others who owe you</h2>
+<div class="row">${coin('M',C.M)}<div class="who"><b>Meera</b><span>Goa trip</span></div><div class="amt pos">₹4,672.50</div></div>
+<div class="row">${coin('R',C.R)}<div class="who"><b>Rohan</b><span>2 groups</span></div><div class="amt pos">₹4,575.00</div></div></div>
+<div class="dock"><button class="cap solid">Record ₹6,000 from Kabir</button></div>`,
+group:()=>`<div class="sheet-h" style="padding-left:12px"><span class="icon" aria-label="Back">${I.back}</span><span class="icon" aria-label="Settings">${I.gear}</span></div>
+<div class="ghead"><div class="e">🏖️</div><h1>Goa trip</h1><p>You, Rohan, Meera and Kabir</p></div>
+<div class="net"><b>You get back ₹15,072.50 here</b>
+<div class="bar"><span style="flex:8927.5;background:${C.K}"></span><span style="flex:3617.5;background:${C.M}"></span><span style="flex:2527.5;background:${C.R}"></span></div>
+<div class="legend"><span>Kabir ₹8,927.50</span><span>Meera ₹3,617.50</span><span>Rohan ₹2,527.50</span></div></div>
+<div class="pad"><h2>Expenses</h2>
+<div class="row"><div class="date"><b>20</b>Dec</div><div class="who"><b>Seafood dinner</b><span>Meera paid ₹5,310</span></div><div class="amt neg">₹1,327.50</div></div>
+<div class="row"><div class="date"><b>19</b>Dec</div><div class="who"><b>Scooter rental</b><span>Rohan paid ₹6,400</span></div><div class="amt neg">₹1,600</div></div>
+<div class="row"><div class="date"><b>18</b>Dec</div><div class="who"><b>Beach villa</b><span>You paid ₹24,000</span></div><div class="amt pos">₹18,000</div></div></div>
+<div class="dock" style="display:flex;gap:10px"><button class="cap solid" style="flex:2">${I.plus}Add expense</button><button class="cap" style="flex:1;background:var(--chip);color:var(--ink)">Settle</button></div>`};
+document.body.innerHTML=screens[S]();
+</script></body></html>
