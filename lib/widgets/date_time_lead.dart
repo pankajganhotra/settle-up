@@ -1,16 +1,18 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
+/// Month over day, e.g. "Dec" / "22".
 class DateTimeLead extends StatelessWidget {
   final DateTime dateTime;
   const DateTimeLead(this.dateTime, {super.key});
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: 16, height: 1.25, color: AppTheme.textSecondary);
     return Container(
-      constraints: const BoxConstraints(minWidth: 64),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      constraints: const BoxConstraints(minWidth: 48),
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
       decoration: BoxDecoration(
         color: AppTheme.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
@@ -18,30 +20,8 @@ class DateTimeLead extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            DateFormat('MMM d').format(dateTime),
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
-              letterSpacing: 0,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            softWrap: false,
-          ),
-          const SizedBox(height: 3),
-          Text(
-            DateFormat('h:mm a').format(dateTime),
-            style: TextStyle(
-              fontSize: 13,
-              color: AppTheme.textMuted,
-              letterSpacing: 0,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            softWrap: false,
-          ),
+          Text(DateFormat('MMM').format(dateTime), style: style),
+          Text(DateFormat('d').format(dateTime), style: style.copyWith(fontWeight: FontWeight.w700)),
         ],
       ),
     );

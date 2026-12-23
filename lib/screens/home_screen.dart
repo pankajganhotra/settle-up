@@ -152,7 +152,7 @@ class HomeScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _QuickAction(
                         icon: Icons.add_rounded,
@@ -407,36 +407,7 @@ class _ExpenseRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DateTimeLead(expense.createdAt),
-            const SizedBox(width: 12),
-            ExpenseIcon(emoji: expense.emoji),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    expense.title,
-                    style: AppTheme.bodyLarge.copyWith(color: context.suText).copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (expense.groupName != null) ...[
-                    const SizedBox(height: 3),
-                    GroupTag(label: expense.groupName!),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            AmountText(amount: share),
-          ],
-        ),
+        child: LedgerRow.expense(expense, share: share, groupName: expense.groupName),
       ),
     );
   }
@@ -459,56 +430,7 @@ class _SettlementRow extends StatelessWidget {
         : (settlement.fromUserName ?? 'someone');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          DateTimeLead(settlement.date),
-          const SizedBox(width: 12),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isSender ? AppTheme.negativeBg : AppTheme.positiveBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isSender
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isSender ? 'You paid $otherName' : '$otherName paid you',
-                  style: AppTheme.bodyLarge.copyWith(color: context.suText)
-                      .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Text('Marked as paid', style: AppTheme.labelSmall.copyWith(color: context.suMuted)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            maxLines: 1,
-            softWrap: false,
-            formatAmount(settlement.amount, context.watch<AppProvider>().defaultCurrency),
-            style: TextStyle(
-              color: isSender ? AppTheme.negative : AppTheme.positive,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
-      ),
+      child: LedgerRow.settlement(settlement, isSender: isSender, title: isSender ? 'You paid $otherName' : '$otherName paid you'),
     );
   }
 }
@@ -523,29 +445,35 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: label,
-      child: InkWell(
-        onTap: () {
-          TvcHaptics.play(TvcHaptic.selection);
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
-                child: Icon(icon, color: cs.onPrimaryContainer),
-              ),
-              const SizedBox(height: 6),
-              Text(label, style: AppTheme.labelSmall.copyWith(color: context.suMuted, fontSize: 16)),
-            ],
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: () {
+            TvcHaptics.play(TvcHaptic.selection);
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+                  child: Icon(icon, color: cs.onPrimaryContainer),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTheme.labelSmall.copyWith(color: context.suMuted, fontSize: 16),
+                ),
+              ],
+            ),
           ),
         ),
       ),
