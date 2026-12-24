@@ -143,7 +143,7 @@ In **Firestore → Indexes → Composite**, add:
 
 #### Android
 1. Firebase Console → **Project settings** → **Add app** → Android
-2. Package name: `com.settle.up` (or your own)
+2. Package name: `in.co.thevibecoder.settleup` (or your own)
 3. Download `google-services.json`
 4. Place it at `android/app/google-services.json`
 5. In `android/build.gradle` add:

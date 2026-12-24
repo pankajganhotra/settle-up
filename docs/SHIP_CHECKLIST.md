@@ -54,7 +54,7 @@ Target: first public release on **Google Play** (fastest, cheapest). iOS second.
 ## 4. Play Console setup
 
 - [ ] Developer account ($25 one-time).
-- [ ] New app → package `com.settle.up`.
+- [ ] New app → package `in.co.thevibecoder.settleup`.
 - [ ] Store listing: title, short desc, full desc, 2+ phone screenshots, feature graphic (1024×500), app icon (512×512).
 - [ ] Content rating questionnaire.
 - [ ] Target audience + ads declaration.

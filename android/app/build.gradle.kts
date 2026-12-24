@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.settle.up"
+        applicationId = "in.co.thevibecoder.settleup"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
