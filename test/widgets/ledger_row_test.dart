@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settle_up/widgets/ledger_row.dart';
@@ -27,6 +28,8 @@ void main() {
           ),
         ),
       ));
+      await tester.runAsync(GoogleFonts.pendingFonts);
+      await tester.pump();
       expect(tester.takeException(), isNull);
       expect(tester.getRect(find.text('+₹12,40,000.50')).right, lessThanOrEqualTo(324));
     });
