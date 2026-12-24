@@ -21,8 +21,7 @@ class AppCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: context.suCard,
-          borderRadius: BorderRadius.circular(radius),
+          border: Border(bottom: BorderSide(color: context.suBorder)),
         ),
         padding: padding ?? const EdgeInsets.all(16),
         child: child,

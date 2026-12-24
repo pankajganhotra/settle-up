@@ -8,11 +8,11 @@ const settleUpLight = TvcPalette(
   primaryContainer: Color(0xFFDDE5FF), onPrimaryContainer: Color(0xFF0B1F5C),
   secondary: Color(0xFFB3501B), onSecondary: Color(0xFFFFFFFF),
   secondaryContainer: Color(0xFFFFE3D2), onSecondaryContainer: Color(0xFF4A1C04),
-  surface: Color(0xFFF6F8FC), surfaceContainerLow: Color(0xFFFFFFFF), surfaceContainerHigh: Color(0xFFECEFF6),
-  onSurface: Color(0xFF12151C), onSurfaceVariant: Color(0xFF545C6B),
-  outline: Color(0xFFC3C9D6), outlineVariant: Color(0xFFE1E5EE),
-  error: Color(0xFFB3261E), onError: Color(0xFFFFFFFF),
-  positive: Color(0xFF1E6E45), info: Color(0xFF2F5BD8),
+  surface: Color(0xFFF3F5FA), surfaceContainerLow: Color(0xFFF3F5FA), surfaceContainerHigh: Color(0xFFE6EAF3),
+  onSurface: Color(0xFF111622), onSurfaceVariant: Color(0xFF4C5566),
+  outline: Color(0xFFC3C9D6), outlineVariant: Color(0xFFDCE1EB),
+  error: Color(0xFFA12F4B), onError: Color(0xFFFFFFFF),
+  positive: Color(0xFF17663F), info: Color(0xFF2F5BD8),
 );
 
 const settleUpDark = TvcPalette(
@@ -21,10 +21,10 @@ const settleUpDark = TvcPalette(
   primaryContainer: Color(0xFF243A86), onPrimaryContainer: Color(0xFFDDE5FF),
   secondary: Color(0xFFFFB38A), onSecondary: Color(0xFF4A1C04),
   secondaryContainer: Color(0xFF6B300E), onSecondaryContainer: Color(0xFFFFE3D2),
-  surface: Color(0xFF0F1115), surfaceContainerLow: Color(0xFF171A21), surfaceContainerHigh: Color(0xFF1E222B),
-  onSurface: Color(0xFFF5F7FA), onSurfaceVariant: Color(0xFFB0B7C3),
-  outline: Color(0xFF3A4150), outlineVariant: Color(0xFF2B313D),
-  error: Color(0xFFFFB4AB), onError: Color(0xFF690005),
+  surface: Color(0xFF0B0E15), surfaceContainerLow: Color(0xFF0B0E15), surfaceContainerHigh: Color(0xFF1A202C),
+  onSurface: Color(0xFFF3F5FA), onSurfaceVariant: Color(0xFFA9B1C0),
+  outline: Color(0xFF3A4150), outlineVariant: Color(0xFF232A38),
+  error: Color(0xFFFF9EB3), onError: Color(0xFF690005),
   positive: Color(0xFF7EE2A8), info: Color(0xFF9DB4FF),
 );
 
@@ -36,4 +36,15 @@ extension SuColors on BuildContext {
   Color get suBorder => _cs.outlineVariant;
   Color get suText => _cs.onSurface;
   Color get suMuted => _cs.onSurfaceVariant;
+}
+
+/// Stage, money pair and chips (TVC-210 spec section 4).
+extension SuSpec on BuildContext {
+  bool get _dark => Theme.of(this).brightness == Brightness.dark;
+  List<Color> get suStage => _dark
+      ? const [Color(0xFF1D3897), Color(0xFF14286E)]
+      : const [Color(0xFF2A4CC0), Color(0xFF1C3A9E)];
+  Color get suOwed => _dark ? const Color(0xFF7EE2A8) : const Color(0xFF17663F);
+  Color get suOwe => _dark ? const Color(0xFFFF9EB3) : const Color(0xFFA12F4B);
+  Color get suChip => _dark ? const Color(0xFF1A202C) : const Color(0xFFE6EAF3);
 }

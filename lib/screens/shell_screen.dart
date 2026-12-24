@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tvc_core/tvc_core.dart';
+import '../widgets/capsule_nav.dart';
 import 'home_screen.dart';
 import 'groups/groups_screen.dart';
 import 'friends/friends_screen.dart';
 import 'activity_screen.dart';
-import './expense/add_expense_sheet.dart';
 
-class ShellScreen extends StatefulWidget {
+class ShellScreen extends StatelessWidget {
   const ShellScreen({super.key});
 
-  /// Drives the bottom-nav selection. Public so screens stacked deeper than
-  /// the shell (e.g. HomeScreen's "See all" → Activity) can switch tabs
-  /// without a Navigator push that would cover the shell chrome.
+  /// Drives the nav selection. Public so deeper screens can switch tabs without a Navigator push.
   static final ValueNotifier<int> tabIndex = ValueNotifier<int>(0);
 
   static const int homeTab     = 0;
@@ -19,32 +16,25 @@ class ShellScreen extends StatefulWidget {
   static const int friendsTab  = 2;
   static const int activityTab = 3;
 
-  @override
-  State<ShellScreen> createState() => _ShellScreenState();
-}
+  static const _tabs = [HomeScreen(), GroupsScreen(), FriendsScreen(), ActivityScreen()];
 
-class _ShellScreenState extends State<ShellScreen> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
-      valueListenable: ShellScreen.tabIndex,
-      builder: (context, index, _) => TvcAppShell(
-        index: index,
-        onIndex: (i) => ShellScreen.tabIndex.value = i,
-        destinations: const [
-          TvcDestination(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
-          TvcDestination(icon: Icons.group_outlined, selectedIcon: Icons.group_rounded, label: 'Groups'),
-          TvcDestination(icon: Icons.people_outlined, selectedIcon: Icons.people_rounded, label: 'Friends'),
-          TvcDestination(icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long_rounded, label: 'Activity'),
-        ],
-        tabs: const [HomeScreen(), GroupsScreen(), FriendsScreen(), ActivityScreen()],
-        centre: TvcCentreAction(
-          icon: Icons.add_rounded,
-          tooltip: 'Add expense',
-          onPressed: () {
-            TvcHaptics.play(TvcHaptic.medium);
-            showAddExpenseSheet(context);
-          },
+      valueListenable: tabIndex,
+      builder: (context, index, _) => Scaffold(
+        body: IndexedStack(index: index, children: _tabs),
+        bottomNavigationBar: SafeArea(
+          child: CapsuleNavBar(
+            index: index,
+            onIndex: (i) => tabIndex.value = i,
+            items: const [
+              CapsuleDest(Icons.home_outlined, Icons.home_rounded, 'Home'),
+              CapsuleDest(Icons.group_outlined, Icons.group_rounded, 'Groups'),
+              CapsuleDest(Icons.people_outlined, Icons.people_rounded, 'Friends'),
+              CapsuleDest(Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'Activity'),
+            ],
+          ),
         ),
       ),
     );

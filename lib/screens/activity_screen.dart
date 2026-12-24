@@ -148,10 +148,7 @@ class _ActivityCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
         child: LedgerRow.expense(expense, share: share, note: 'Paid by $paidBy', groupName: expense.groupName),
       ),
     );
@@ -177,10 +174,7 @@ class _SettlementCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
       child: LedgerRow.settlement(settlement, isSender: isSender, title: isSender ? 'You paid $otherName' : '$otherName paid you'),
     );
   }

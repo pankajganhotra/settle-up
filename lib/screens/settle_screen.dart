@@ -174,9 +174,8 @@ class _SettleScreenState extends State<SettleScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.border),
+              border: Border.symmetric(
+                  horizontal: BorderSide(color: AppTheme.border)),
             ),
             child: Column(
               children: [
@@ -317,16 +316,17 @@ class _SettleScreenState extends State<SettleScreen> {
                 const SizedBox(height: 24),
 
                 // Amount input
-                Text('AMOUNT', style: AppTheme.sectionTitle),
+                Text('Amount', style: AppTheme.bodyMedium),
                 const SizedBox(height: 10),
                 Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _amountError != null
-                          ? AppTheme.negative
-                          : AppTheme.border,
+                    border: Border(
+                      bottom: BorderSide(
+                        width: 2,
+                        color: _amountError != null
+                            ? AppTheme.negative
+                            : AppTheme.border,
+                      ),
                     ),
                   ),
                   child: Row(
@@ -335,7 +335,7 @@ class _SettleScreenState extends State<SettleScreen> {
                         padding: const EdgeInsets.only(left: 14),
                         child: Text(sym,
                             style: AppTheme.bodyLarge.copyWith(
-                              fontSize: 20,
+                              fontSize: 32,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.textSecondary,
                             )),
@@ -351,7 +351,7 @@ class _SettleScreenState extends State<SettleScreen> {
                                 RegExp(r'^\d*\.?\d{0,2}')),
                           ],
                           style: AppTheme.bodyLarge.copyWith(
-                            fontSize: 20,
+                            fontSize: 32,
                             fontWeight: FontWeight.w600,
                           ),
                           decoration: InputDecoration(
@@ -360,7 +360,7 @@ class _SettleScreenState extends State<SettleScreen> {
                                 horizontal: 10, vertical: 14),
                             hintText: '0.00',
                             hintStyle: AppTheme.bodyLarge.copyWith(
-                              fontSize: 20,
+                              fontSize: 32,
                               color: AppTheme.textMuted,
                             ),
                           ),
@@ -429,9 +429,8 @@ class _ThirdPartyWhoRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.border),
+        border: Border.symmetric(
+            horizontal: BorderSide(color: AppTheme.border)),
       ),
       child: Row(
         children: [

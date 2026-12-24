@@ -11,8 +11,8 @@ import 'palette.dart';
 TextStyle? _min16(TextStyle? s) =>
     s?.copyWith(fontSize: (s.fontSize ?? 16) < 16 ? 16 : s.fontSize);
 
-TextTheme _dmSans(TextTheme base) {
-  final g = GoogleFonts.dmSansTextTheme(fm.TextTheme(
+TextTheme _inter(TextTheme base) {
+  final g = GoogleFonts.interTextTheme(fm.TextTheme(
     displayLarge: base.displayLarge,
     displayMedium: base.displayMedium,
     displaySmall: base.displaySmall,
@@ -67,23 +67,23 @@ class AppTheme {
   static Color get negativeBg => isDark ? negativeBgDark : negativeBgLight;
 
   // ── Dark Palette ─────────────────────────────────────────
-  static const Color bgDark         = Color(0xFF0F1115);
-  static const Color surfaceDark    = Color(0xFF171A21);
-  static const Color surfaceAltDark = Color(0xFF1E222B);
+  static const Color bgDark         = Color(0xFF0B0E15);
+  static const Color surfaceDark    = Color(0xFF0B0E15);
+  static const Color surfaceAltDark = Color(0xFF1A202C);
 
-  static const Color borderDark     = Color(0xFF2B313D);
-  static const Color dividerDark    = Color(0xFF232833);
+  static const Color borderDark     = Color(0xFF232A38);
+  static const Color dividerDark    = Color(0xFF232A38);
 
-  static const Color textPrimaryDark   = Color(0xFFF5F7FA);
-  static const Color textSecondaryDark = Color(0xFFB0B7C3);
-  static const Color textMutedDark     = Color(0xFF8A93A3);
+  static const Color textPrimaryDark   = Color(0xFFF3F5FA);
+  static const Color textSecondaryDark = Color(0xFFA9B1C0);
+  static const Color textMutedDark     = Color(0xFFA9B1C0);
 
   static const Color accentDark    = Color(0xFF7C9EFF);
   // Solid button fill: white text on it is 4.97:1 (WCAG AA).
   static const Color buttonFill = Color(0xFF3B66E6);
 
   static const Color positiveDark   = Color(0xFF7EE2A8);
-  static const Color negativeDark   = Color(0xFFFF9B9B);
+  static const Color negativeDark   = Color(0xFFFF9EB3);
 
   static const Color positiveBgDark = Color(0x1A7EE2A8);
   static const Color negativeBgDark = Color(0x1AFF9B9B);
@@ -106,47 +106,47 @@ class AppTheme {
   ];
 
   // ── TextStyles ───────────────────────────────────────────
-  static TextStyle get displayLarge => GoogleFonts.dmSans(
+  static TextStyle get displayLarge => GoogleFonts.bricolageGrotesque(
         fontSize: 44,
         fontWeight: FontWeight.w700,
         letterSpacing: -2,
         color: textPrimary,
       );
 
-  static TextStyle get headingLarge => GoogleFonts.dmSans(
+  static TextStyle get headingLarge => GoogleFonts.bricolageGrotesque(
         fontSize: 26,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
         color: textPrimary,
       );
 
-  static TextStyle get headingMedium => GoogleFonts.dmSans(
+  static TextStyle get headingMedium => GoogleFonts.bricolageGrotesque(
         fontSize: 20,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: textPrimary,
       );
 
-  static TextStyle get bodyLarge => GoogleFonts.dmSans(
+  static TextStyle get bodyLarge => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w500,
         color: textPrimary,
       );
 
-  static TextStyle get bodyMedium => GoogleFonts.dmSans(
+  static TextStyle get bodyMedium => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         color: textSecondary,
       );
 
-  static TextStyle get labelSmall => GoogleFonts.dmSans(
+  static TextStyle get labelSmall => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
         color: textMuted,
       );
 
-  static TextStyle get sectionTitle => GoogleFonts.dmSans(
+  static TextStyle get sectionTitle => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,
@@ -182,7 +182,7 @@ class AppTheme {
           outlineVariant: borderDark,
         ),
 
-        textTheme: _dmSans(ThemeData.dark().textTheme),
+        textTheme: _inter(ThemeData.dark().textTheme),
 
         appBarTheme: AppBarTheme(
           backgroundColor: bgDark,
@@ -252,13 +252,11 @@ class AppTheme {
           style: ElevatedButton.styleFrom(
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(50),
+            minimumSize: const Size.fromHeight(52),
 
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            shape: const StadiumBorder(),
 
-            textStyle: GoogleFonts.dmSans(
+            textStyle: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -272,10 +270,19 @@ class AppTheme {
           style: FilledButton.styleFrom(
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
             visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
           ),
         ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
+            visualDensity: VisualDensity.standard,
+          ),
+        ),
+        chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide.none),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
@@ -295,21 +302,21 @@ class AppTheme {
       );
 
   // ── Light Palette ────────────────────────────────────────
-  static const Color bgLight         = Color(0xFFF6F8FC);
-  static const Color surfaceLight    = Color(0xFFFFFFFF);
-  static const Color surfaceAltLight = Color(0xFFF1F4F9);
+  static const Color bgLight         = Color(0xFFF3F5FA);
+  static const Color surfaceLight    = Color(0xFFF3F5FA);
+  static const Color surfaceAltLight = Color(0xFFE6EAF3);
 
-  static const Color borderLight     = Color(0xFFE3E8EF);
-  static const Color dividerLight    = Color(0xFFE9EDF3);
+  static const Color borderLight     = Color(0xFFDCE1EB);
+  static const Color dividerLight    = Color(0xFFDCE1EB);
 
-  static const Color textPrimaryLight   = Color(0xFF111827);
-  static const Color textSecondaryLight = Color(0xFF4B5563);
-  static const Color textMutedLight     = Color(0xFF6B7280);
+  static const Color textPrimaryLight   = Color(0xFF111622);
+  static const Color textSecondaryLight = Color(0xFF4C5566);
+  static const Color textMutedLight     = Color(0xFF4C5566);
 
   static const Color accentLight    = Color(0xFF2F5BD8);
 
-  static const Color positiveLight   = Color(0xFF15803D);
-  static const Color negativeLight   = Color(0xFFDC2626);
+  static const Color positiveLight   = Color(0xFF17663F);
+  static const Color negativeLight   = Color(0xFFA12F4B);
 
   static const Color positiveBgLight = Color(0x1415803D);
   static const Color negativeBgLight = Color(0x14DC2626);
@@ -346,7 +353,7 @@ class AppTheme {
           outlineVariant: borderLight,
         ),
 
-        textTheme: _dmSans(ThemeData.light().textTheme),
+        textTheme: _inter(ThemeData.light().textTheme),
 
         appBarTheme: AppBarTheme(
           backgroundColor: bgLight,
@@ -428,13 +435,11 @@ class AppTheme {
           style: ElevatedButton.styleFrom(
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(50),
+            minimumSize: const Size.fromHeight(52),
 
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            shape: const StadiumBorder(),
 
-            textStyle: GoogleFonts.dmSans(
+            textStyle: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -448,10 +453,19 @@ class AppTheme {
           style: FilledButton.styleFrom(
             backgroundColor: buttonFill,
             foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
             visualDensity: VisualDensity.standard, // web default (compact) would cut 8 px
           ),
         ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
+            visualDensity: VisualDensity.standard,
+          ),
+        ),
+        chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide.none),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
