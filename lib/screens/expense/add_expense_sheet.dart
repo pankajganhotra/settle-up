@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tvc_core/tvc_core.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
+import '../../theme.dart';
 import '../../utils/currencies.dart';
 import '../../utils/split_calculator.dart';
 import '../../widgets/currency_dropdown.dart';
@@ -107,7 +108,6 @@ class _AmountStep extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-            decoration: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: BorderRadius.circular(16)),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -119,7 +119,7 @@ class _AmountStep extends StatelessWidget {
                     autofocus: true,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
-                    style: text.displayMedium?.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTheme.displayLarge.copyWith(fontSize: 56, color: cs.onSurface),
                     decoration: const InputDecoration(
                       hintText: '0.00',
                       border: InputBorder.none,

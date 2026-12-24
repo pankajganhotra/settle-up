@@ -220,13 +220,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-String _greeting() {
-  final hour = DateTime.now().hour;
-  if (hour < 12) return 'Good morning,';
-  if (hour < 17) return 'Good afternoon,';
-  return 'Good evening,';
-}
-
 List<Object> _mergeAndSort(List<Expense> expenses, List<Settlement> settlements) {
   final items = <Object>[...expenses, ...settlements];
   items.sort((a, b) {

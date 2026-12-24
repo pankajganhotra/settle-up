@@ -48,10 +48,10 @@ class _SettleCircleState extends State<SettleCircle> with SingleTickerProviderSt
       label: desc,
       excludeSemantics: true,
       child: AspectRatio(
-        aspectRatio: 350 / 224,
+        aspectRatio: 350 / 246,
         child: LayoutBuilder(builder: (context, box) {
           final k = box.maxWidth / 350;
-          final me = Offset(175 * k, 194 * k);
+          final me = Offset(175 * k, 200 * k);
           final n = fr.length;
           final maxAbs = fr.fold<double>(0.01, (m, f) => math.max(m, f.balance.abs()));
           final pts = <Offset>[];
