@@ -119,9 +119,8 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                     Container(
                       width: 60, height: 60,
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: AppTheme.paperShadow,
+                        color: AppTheme.surfaceAlt,
+                        shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
                       child: Text(group.emoji,
@@ -144,15 +143,14 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppTheme.paperShadow,
+                    border: Border.symmetric(
+                        horizontal: BorderSide(color: AppTheme.border)),
                   ),
                   child: Column(
                     children: [
-                      Text('YOUR BALANCE', style: AppTheme.sectionTitle),
+                      Text('Your balance', style: AppTheme.sectionTitle),
                       const SizedBox(height: 8),
                       if (userBalance.abs() < 0.01)
                         Text('All settled up',
@@ -251,7 +249,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 10),
-                child: SectionHeader(title: 'BALANCES'),
+                child: SectionHeader(title: 'Balances'),
               ),
             ),
 
