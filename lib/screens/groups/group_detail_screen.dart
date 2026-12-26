@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
+import 'package:tvc_core/tvc_core.dart';
 import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
 import '../../../models/models.dart';
@@ -598,7 +599,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       ),
     );
     if (confirmed == true && context.mounted) {
-      await context.read<AppProvider>().deleteSettlement(settlement);
+      try {
+        await context.read<AppProvider>().deleteSettlement(settlement);
+        if (context.mounted) TvcFeedback.done(context, 'Payment deleted');
+      } catch (e) {
+        if (context.mounted) TvcFeedback.failed(context, e, action: 'delete that payment');
+      }
     }
   }
 
@@ -697,9 +703,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       if (context.mounted) Navigator.pop(context);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'delete that');
     }
   }
 
@@ -830,9 +834,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       await provider.refreshBalances();
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to add: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'add that person');
     }
   }
 
@@ -890,9 +892,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       }
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to remove: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'remove that person');
     }
   }
 }

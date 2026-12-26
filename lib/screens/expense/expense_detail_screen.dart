@@ -1,3 +1,4 @@
+import 'package:tvc_core/tvc_core.dart' show TvcFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -300,8 +301,15 @@ class ExpenseDetailScreen extends StatelessWidget {
       ),
     );
     if (confirmed == true && context.mounted) {
-      await provider.firestoreService.softDeleteExpense(expense);
-      if (context.mounted) Navigator.pop(context);
+      try {
+        await provider.firestoreService.softDeleteExpense(expense);
+      } catch (e) {
+        if (context.mounted) TvcFeedback.failed(context, e, action: 'delete the expense');
+        return;
+      }
+      if (!context.mounted) return;
+      TvcFeedback.done(context, 'Expense deleted', onUndo: () => provider.restoreExpense(expense));
+      Navigator.pop(context);
     }
   }
 }
