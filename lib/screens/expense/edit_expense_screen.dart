@@ -1,3 +1,4 @@
+import 'package:tvc_core/tvc_core.dart' show TvcFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -80,20 +81,33 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
   Future<void> _save() async {
     final provider = context.read<AppProvider>();
     final result = _splitResult;
-    if (result == null || !result.isValid || _amount <= 0) return;
+    if (_amount <= 0) {
+      TvcFeedback.done(context, 'Enter an amount above 0, like 250');
+      return;
+    }
+    if (result == null || !result.isValid) {
+      TvcFeedback.done(context, 'The split does not add up to the total yet. Check the amounts.');
+      return;
+    }
 
-    await provider.updateExpense(
-      original: widget.expense,
-      title:
-          _titleCtrl.text.trim().isEmpty ? 'Expense' : _titleCtrl.text.trim(),
-      emoji: _emoji,
-      amount: _amount,
-      currency: _currency,
-      paidByShares: _paidByShares,
-      splits: result.splits,
-      splitType: _splitType,
-    );
+    try {
+      await provider.updateExpense(
+        original: widget.expense,
+        title:
+            _titleCtrl.text.trim().isEmpty ? 'Expense' : _titleCtrl.text.trim(),
+        emoji: _emoji,
+        amount: _amount,
+        currency: _currency,
+        paidByShares: _paidByShares,
+        splits: result.splits,
+        splitType: _splitType,
+      );
+    } catch (e) {
+      if (mounted) TvcFeedback.failed(context, e, action: 'save the expense');
+      return;
+    }
     if (!mounted) return;
+    TvcFeedback.done(context, 'Expense saved');
     Navigator.pop(context);
   }
 
@@ -143,7 +157,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                           .copyWith(fontWeight: FontWeight.w600)),
                   const Spacer(),
                   GestureDetector(
-                    onTap: canSave && !provider.isLoading ? _save : null,
+                    onTap: provider.isLoading ? null : _save,
                     child: Text(
                       'Save',
                       style: AppTheme.bodyMedium.copyWith(
@@ -263,7 +277,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                     const SizedBox(height: 24),
                     PrimaryButton(
                       label: 'Save changes',
-                      onTap: canSave ? _save : null,
+                      onTap: _save,
                       loading: provider.isLoading,
                     ),
                   ],

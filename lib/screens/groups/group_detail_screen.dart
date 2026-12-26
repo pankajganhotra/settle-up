@@ -599,7 +599,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
       ),
     );
     if (confirmed == true && context.mounted) {
-      await context.read<AppProvider>().deleteSettlement(settlement);
+      try {
+        await context.read<AppProvider>().deleteSettlement(settlement);
+        if (context.mounted) TvcFeedback.done(context, 'Payment deleted');
+      } catch (e) {
+        if (context.mounted) TvcFeedback.failed(context, e, action: 'delete that payment');
+      }
     }
   }
 
