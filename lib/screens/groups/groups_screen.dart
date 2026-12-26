@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:tvc_core/tvc_core.dart';
 import 'package:settle_up/utils/currencies.dart';
 import '../../../theme.dart';
 import '../../../providers/app_provider.dart';
@@ -209,6 +210,8 @@ class _CreateGroupSheet extends StatefulWidget {
 
 class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   final _nameCtrl = TextEditingController();
+  final _nameFocus = FocusNode();
+  String? _nameError;
   String _emoji = '👥';
   bool _loading = false;
 
@@ -228,18 +231,32 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
   Future<void> _create() async {
-    if (_nameCtrl.text.trim().isEmpty) return;
+    if (_nameCtrl.text.trim().isEmpty) {
+      setState(() => _nameError = 'Give the group a name, like Tokyo Trip');
+      _nameFocus.requestFocus();
+      return;
+    }
     setState(() => _loading = true);
-    await context.read<AppProvider>().createGroup(
+    final provider = context.read<AppProvider>();
+    final g = await provider.createGroup(
       name: _nameCtrl.text.trim(),
       emoji: _emoji,
       memberIds: [],
     );
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (g == null) {
+      provider.clearError();
+      setState(() => _loading = false);
+      TvcFeedback.failed(context, null, action: 'create the group');
+      return;
+    }
+    TvcFeedback.done(context, 'Group created');
+    Navigator.pop(context);
   }
 
   @override
@@ -308,7 +325,15 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
           const SizedBox(height: 20),
           Text('NAME', style: AppTheme.sectionTitle),
           const SizedBox(height: 10),
-          AppTextField(hint: 'e.g. Tokyo Trip', controller: _nameCtrl),
+          AppTextField(
+            hint: 'e.g. Tokyo Trip',
+            controller: _nameCtrl,
+            focusNode: _nameFocus,
+            errorText: _nameError,
+            onChanged: (_) {
+              if (_nameError != null) setState(() => _nameError = null);
+            },
+          ),
           const SizedBox(height: 24),
 
           PrimaryButton(

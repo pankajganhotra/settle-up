@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import 'package:tvc_core/tvc_core.dart' show tvcFriendlyError;
 import '../utils/money.dart';
 
 /// [needsVerification]: signed in with email + password but the address isn't
@@ -301,7 +302,7 @@ class AppProvider extends ChangeNotifier {
       },
       onError: (e) {
         debugPrint('[AppProvider] groups stream error: $e');
-        _error = 'Failed to load groups: $e';
+        _error = tvcFriendlyError(e, action: 'load your groups');
         notifyListeners();
       },
     );
@@ -373,7 +374,7 @@ class AppProvider extends ChangeNotifier {
       },
       onError: (e) {
         debugPrint('[AppProvider] expenses stream error: $e');
-        _error = 'Failed to load expenses: $e';
+        _error = tvcFriendlyError(e, action: 'load your expenses');
         notifyListeners();
       },
     );
@@ -390,7 +391,7 @@ class AppProvider extends ChangeNotifier {
       },
       onError: (e) {
         debugPrint('[AppProvider] settlements stream error: $e');
-        _error = 'Failed to load settlements: $e';
+        _error = tvcFriendlyError(e, action: 'load your settlements');
         notifyListeners();
       },
     );

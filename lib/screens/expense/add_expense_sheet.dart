@@ -23,13 +23,23 @@ Future<void> showAddExpenseSheet(BuildContext context, {Group? preselectedGroup}
     TvcSheetPage(
       title: 'Add expense',
       primaryLabel: 'Next',
-      onPrimary: () async => draft.step1Valid,
+      onPrimary: () async {
+        if (draft.step1Valid) return true;
+        draft.showErrors = true;
+        draft.refresh();
+        if (draft.amount <= 0) draft.amountFocus.requestFocus();
+        return false;
+      },
       child: live((c) => _AmountStep(draft: draft)),
     ),
     TvcSheetPage(
       title: 'Split',
       primaryLabel: 'Next',
-      onPrimary: () async => draft.splitResult?.isValid ?? false,
+      onPrimary: () async {
+        if (draft.splitResult?.isValid ?? false) return true;
+        TvcFeedback.done(context, 'The split does not add up to the total yet. Check the amounts.');
+        return false;
+      },
       child: live((c) => _SplitStep(draft: draft)),
     ),
     TvcSheetPage(
@@ -38,10 +48,11 @@ Future<void> showAddExpenseSheet(BuildContext context, {Group? preselectedGroup}
       onPrimary: () async {
         try {
           await draft.save(context.read<AppProvider>());
+          if (context.mounted) TvcFeedback.done(context, 'Expense added');
           return true;
         } catch (e) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $e')));
+            TvcFeedback.failed(context, e, action: 'save the expense');
           }
           return false;
         }
@@ -56,6 +67,10 @@ class _ExpenseDraft extends ChangeNotifier {
   Group? group;
   final amountCtrl = TextEditingController();
   final titleCtrl = TextEditingController();
+  final amountFocus = FocusNode();
+  bool showErrors = false;
+  String? get amountError => !showErrors || amount > 0 ? null : (amountCtrl.text.trim().isEmpty ? 'Enter an amount' : 'Enter an amount above 0, like 250');
+  String? get groupError => !showErrors || group != null ? null : 'Pick a group';
   String emoji = '💰';
   String currency = kDefaultCurrency;
   SplitResult? splitResult;
@@ -116,6 +131,7 @@ class _AmountStep extends StatelessWidget {
                 IntrinsicWidth(
                   child: TextField(
                     controller: draft.amountCtrl,
+                    focusNode: draft.amountFocus,
                     autofocus: true,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
@@ -161,9 +177,19 @@ class _AmountStep extends StatelessWidget {
               ),
             ],
           ),
+          if (draft.amountError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(draft.amountError!, style: text.bodyMedium?.copyWith(color: cs.error)),
+            ),
           const SizedBox(height: 16),
           Text('Group', style: text.titleSmall),
           const SizedBox(height: 8),
+          if (draft.groupError != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(draft.groupError!, style: text.bodyMedium?.copyWith(color: cs.error)),
+            ),
           if (provider.groups.isEmpty)
             Text('No groups yet. Create one first.', style: text.bodyMedium)
           else
@@ -254,7 +280,7 @@ class _SplitStep extends StatelessWidget {
       await provider.refreshBalances();
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to add: $e')));
+      TvcFeedback.failed(context, e, action: 'add that person');
     }
   }
 }

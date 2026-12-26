@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:tvc_core/tvc_core.dart';
 import '../../theme.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
@@ -14,6 +15,9 @@ class EditGroupScreen extends StatefulWidget {
 }
 
 class _EditGroupScreenState extends State<EditGroupScreen> {
+  final _nameFocus = FocusNode();
+  final _ccyFocus = FocusNode();
+  String? _nameError, _ccyError;
   static const _emojis = [
     '👥', '🎉', '✈️', '🏠', '🚗', '🍜', '🏝', '🎬', '⛷', '🏖'
   ];
@@ -34,6 +38,8 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameFocus.dispose();
+    _ccyFocus.dispose();
     _ccyCtrl.dispose();
     super.dispose();
   }
@@ -53,7 +59,16 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     final group = widget.group;
     final name = _nameCtrl.text.trim();
     final ccy = _ccyCtrl.text.trim().toUpperCase();
-    if (name.isEmpty) return;
+    if (name.isEmpty) {
+      setState(() => _nameError = 'Give the group a name');
+      _nameFocus.requestFocus();
+      return;
+    }
+    if (ccy.length != 3) {
+      setState(() => _ccyError = 'Use a 3-letter code, like INR');
+      _ccyFocus.requestFocus();
+      return;
+    }
 
     final patch = <String, dynamic>{};
     if (name != group.name) patch['name'] = name;
@@ -73,12 +88,11 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
             defaultCurrency: patch['defaultCurrency'] as String?,
           );
       if (!mounted) return;
+      TvcFeedback.done(context, 'Group saved');
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Save failed: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'save your changes');
       setState(() => _saving = false);
     }
   }
@@ -102,9 +116,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
       await provider.refreshBalances();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to add: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'add that person');
     }
   }
 
@@ -125,9 +137,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
       await provider.refreshBalances();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to remove: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'remove that person');
     }
   }
 
@@ -162,13 +172,12 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     try {
       await provider.firestoreService.groups.deleteGroup(widget.group.id);
       if (!mounted) return;
+      TvcFeedback.done(context, 'Group deleted');
       Navigator.pop(context); // edit screen
       Navigator.pop(context); // group detail
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete: $e')),
-      );
+      TvcFeedback.failed(context, e, action: 'delete that');
     }
   }
 
@@ -245,12 +254,24 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
 
                     Text('NAME', style: AppTheme.sectionTitle),
                     const SizedBox(height: 10),
-                    AppTextField(hint: 'Group name', controller: _nameCtrl),
+                    AppTextField(
+                      hint: 'Group name',
+                      controller: _nameCtrl,
+                      focusNode: _nameFocus,
+                      errorText: _nameError,
+                      onChanged: (_) => setState(() => _nameError = null),
+                    ),
                     const SizedBox(height: 24),
 
                     Text('DEFAULT CURRENCY', style: AppTheme.sectionTitle),
                     const SizedBox(height: 10),
-                    AppTextField(hint: 'USD', controller: _ccyCtrl),
+                    AppTextField(
+                      hint: 'USD',
+                      controller: _ccyCtrl,
+                      focusNode: _ccyFocus,
+                      errorText: _ccyError,
+                      onChanged: (_) => setState(() => _ccyError = null),
+                    ),
                     const SizedBox(height: 24),
 
                     Row(

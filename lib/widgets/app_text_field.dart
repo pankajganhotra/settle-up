@@ -10,6 +10,9 @@ class AppTextField extends StatelessWidget {
   final bool obscure;
   final Widget? prefix;
   final String? Function(String?)? validator;
+  final String? errorText;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
 
   const AppTextField({
@@ -21,6 +24,9 @@ class AppTextField extends StatelessWidget {
     this.obscure = false,
     this.prefix,
     this.validator,
+    this.errorText,
+    this.focusNode,
+    this.onChanged,
     this.inputFormatters,
   });
 
@@ -32,6 +38,10 @@ class AppTextField extends StatelessWidget {
       obscureText: obscure,
       style: AppTheme.bodyLarge,
       validator: validator,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      // Name the mistake when leaving the field, not only on Save.
+      autovalidateMode: AutovalidateMode.onUnfocus,
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: label,
@@ -39,6 +49,7 @@ class AppTextField extends StatelessWidget {
         // Hint needs >=4.5:1 on the field fill (theme textMuted is ~3.5:1).
         hintStyle: AppTheme.bodyMedium.copyWith(color: const Color(0xFF9099A8)),
         prefixIcon: prefix,
+        errorText: errorText,
       ),
     );
   }
